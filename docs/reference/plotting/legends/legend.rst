@@ -21,7 +21,7 @@ Default Style
 ``frameon`` defaults to ``False``. Pass ``frameon=True`` to draw the frame. Frame
 appearance is controlled by the usual Matplotlib keywords:
 
-- ``ec`` sets the edge color.
+- ``edgecolor`` sets the edge color.
 - ``fancybox=True`` rounds the frame corners.
 - ``alpha`` sets the frame transparency.
 
@@ -33,11 +33,11 @@ appearance is controlled by the usual Matplotlib keywords:
 Frame
 ^^^^^
 
-With ``frameon=True`` the frame is drawn with square corners and the edge color
-given by ``ec``.
+With ``frameon=True``, the frame is drawn with square corners and the edge color
+given by ``edgecolor``.
 
 - ``frameon=True`` enables the frame.
-- ``ec='k'`` sets a black edge.
+- ``edgecolor='k'`` sets a black edge.
 - Corners are square unless ``fancybox=True`` or the active style sets ``legend.fancybox: True``.
 
 
