@@ -197,5 +197,8 @@ _COLOR_KEYWORDS = ('none', 'face')
 
 
 def _is_color_keyword(v: Any) -> bool:
-    """Check if a color input is a matplotlib color keyword."""
+    """
+    Check if a color input is a matplotlib color keyword,
+    i.e. `'none'` or `'face'`.
+    """
     return isinstance(v, str) and v in _COLOR_KEYWORDS

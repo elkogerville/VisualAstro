@@ -29,6 +29,7 @@ from visualastro.plotting.core.colors.plots import (
     plot_colortable,
     preview_colorset,
 )
+from visualastro.plotting.core.colors.utils import _is_colorset
 
 __all__ = ['Colorsets', 'Colors']
 
@@ -274,7 +275,11 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         """
         if colorset is not None:
             if isinstance(colorset, str):
-                colors = self.get(colorset, transform=None, cvd_type=None)
+                if _is_colorset(colorset):
+                    # transform and cvd_type must be None because they are applied below
+                    colors = self.get(colorset, transform=None, cvd_type=None)
+                else:
+                    colors = [colorset]
             else:
                 colors = colorset
             plot_colors(
