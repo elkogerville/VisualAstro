@@ -70,14 +70,12 @@ from visualastro.core.sequences import (
 )
 from visualastro.core.stats import normalize, percent_difference, relative_error
 from visualastro.core.units import (
-    convert_quantity,
     ensure_common_unit,
     get_physical_type,
     get_spectral_unit,
     get_unit,
     get_unit_label,
     get_units,
-    stack_quantities,
     to_fits_unit,
     to_latex_unit,
     to_unit,
