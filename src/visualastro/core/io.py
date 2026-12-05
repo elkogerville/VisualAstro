@@ -447,13 +447,13 @@ def savefig(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('dpi', dpi, config.savefig.dpi),
             _param('pdf_compression', pdf_compression, config.savefig.pdf_compression),
             _param('transparent', transparent, config.savefig.transparent),
             _param('bbox_inches', bbox_inches, config.savefig.bbox_inches),
         ],
-        [
+        additional_kwargs=[
             _kwarg('facecolor', 'auto'),
             _kwarg('edgecolor', 'auto'),
         ]

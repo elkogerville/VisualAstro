@@ -105,10 +105,13 @@ class VisualAstroStyles:
         self.axes = self.Axes(stylelib / 'axes_styles')
         self.fonts = self.Fonts(stylelib / 'fontstyles')
 
-
     def use(self, style: RcStyleType) -> None:
         """Call :func:`matplotlib.style.use`."""
         plt.style.use(style)
+
+    def context(self, style: RcStyleType) -> AbstractContextManager:
+        """Call :func:`matplotlib.style.context`."""
+        return plt.style.context(style)
 
     def __repr__(self):
         styles = ',\n'.join(f'    {item!r}' for item in self.available)

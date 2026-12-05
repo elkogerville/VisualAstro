@@ -225,7 +225,7 @@ def spectral_markers(
 
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('label_loc', label_loc, config.spectral_line_marker.label_ha),
             _param('color', color, config.axline.color),
             _param('unlabeled_color', unlabeled_color,
@@ -487,7 +487,7 @@ def spectral_elbow_markers(
 
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('half_elbow_gap', half_elbow_gap,
                    config.spectral_line_marker.half_elbow_label_gap),
             _param('ha', ha, config.spectral_line_marker.label_ha),
@@ -711,7 +711,7 @@ def spectral_vlines(
 
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('color', color, config.axline.color),
             _param('unlabeled_color', unlabeled_color,
                    config.spectral_line_marker.unlabeled_color),

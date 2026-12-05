@@ -441,7 +441,7 @@ def hist(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('bins', bins, config.bins),
             _param('histtype', histtype, config.histtype),
             _param('normalize', normalize, config.normalize_hist),
@@ -451,7 +451,7 @@ def hist(
             _param('xlog', xlog, config.axes.xlog_hist),
             _param('ylog', ylog, config.axes.ylog_hist),
         ],
-        [
+        additional_kwargs=[
             _kwarg('figsize', config.figsize),
             _kwarg('rasterized', config.rasterized),
         ]
@@ -1231,7 +1231,7 @@ def scatter_polyfit(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('linecolor', linecolor, _UNSET),
             _param('linestyle', linestyle, config.linestyle),
             _param('linewidth', linewidth, config.linewidth),
@@ -1435,7 +1435,7 @@ def scatter3D(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('elev', elev, config.elev),
             _param('azim', azim, config.azim),
             _param('roll', roll, config.roll),
@@ -1448,7 +1448,7 @@ def scatter3D(
             _param('array_order', array_order, config.array_order),
             _param('index_spec', index_spec, config.index_specification_3D),
         ],
-        [
+        additional_kwargs=[
             _kwarg('autoscale', config.axes.autoscale3d),
             _kwarg('label', None),
             _kwarg('c', None),
@@ -1748,7 +1748,7 @@ def scatter_project(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('color', color, config.color),
             _param('marker', marker, config.marker),
             _param('s', size, config.markersize),
@@ -1758,7 +1758,7 @@ def scatter_project(
             _param('array_order', array_order, config.array_order),
             _param('index_spec', index_spec, config.index_specification_3D),
         ],
-        [
+        additional_kwargs=[
             _kwarg('autoscale', config.axes.autoscale),
             _kwarg('label', None),
             _kwarg('c', None),

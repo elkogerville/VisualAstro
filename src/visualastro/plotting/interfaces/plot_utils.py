@@ -266,7 +266,6 @@ def _apply_plot_utils(
         **params.points
     )
 
-
     set_limits(
         ax=ax,
         **params.limits
