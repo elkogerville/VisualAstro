@@ -15,7 +15,7 @@ from typing import Literal
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from astropy.visualization.wcsaxes.core import WCSAxes
-from matplotlib.typing import ColorType, LineStyleType, MarkerType
+from matplotlib.typing import ColorType, LineStyleType, MarkerType, RcStyleType
 
 from visualastro.core.configuration import config
 from visualastro.core.data import as_list
@@ -104,6 +104,11 @@ class VisualAstroStyles:
         self.available = available_styles
         self.axes = self.Axes(stylelib / 'axes_styles')
         self.fonts = self.Fonts(stylelib / 'fontstyles')
+
+
+    def use(self, style: RcStyleType) -> None:
+        """Call :func:`matplotlib.style.use`."""
+        plt.style.use(style)
 
     def __repr__(self):
         styles = ',\n'.join(f'    {item!r}' for item in self.available)

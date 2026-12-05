@@ -299,7 +299,7 @@ def _register_styles():
 
 from visualastro.optional_dependencies import _scienceplots
 
-styles = _register_styles()
+style = _register_styles()
 
 
 # REGISTER COLORSETS
