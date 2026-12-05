@@ -898,6 +898,7 @@ def _plot_props() -> dict[str, Any]:
         'drawstyle': 'default'
     }
 
+
 def _hist_props() -> dict[str, Any]:
     """Return the property defaults for `hist`."""
     return {
@@ -905,6 +906,7 @@ def _hist_props() -> dict[str, Any]:
         'linewidth': config.linewidth,
         'alpha': config.alpha,
     }
+
 
 def _resolve_marker_size(
     props_kw: dict[str, Any],
