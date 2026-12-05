@@ -51,7 +51,7 @@ def plot_colors(
     transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
     factor: float | _Unset = _UNSET,
     cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly', 'all'] | None = None,
-    severity: int = 100,
+    severity: float = 100.0,
     width: float | int | None = 8,
     savefig: bool = False
 ) -> None:
@@ -492,7 +492,7 @@ def plot_colortable(
     transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None = None,
     factor: int | float = 0.5,
     cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-    severity: int = 100,
+    severity: float = 100.0,
     savefig: bool = False,
 ) -> None:
     """

@@ -52,7 +52,7 @@ def get_color(
     transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
     factor: float | _Unset = _UNSET,
     cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-    severity: int = 100,
+    severity: float = 100.0,
 ) -> str | RGBTuple | RGBATuple:
     """
     Convert a single color to the requested format, optionally applying a
@@ -74,7 +74,7 @@ def get_color(
         - `_UNSET`: use `config.color_transform`.
 
     factor : float | _Unset, optional, default=_UNSET
-        Transform strength, see `get_colors`. Ignored if `transform` is `None`.
+        Transform strength. Ignored if `transform` is `None`.
         If `_UNSET`, use `config.color_transform_factor`.
     cvd_type : {'deuteranomaly', 'protanomaly', 'tritanomaly'} | None, optional, default=None
         CVD type to simulate, applied after `transform`. Shorthands
@@ -128,7 +128,7 @@ def get_colors(
     transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
     factor: float | _Unset = _UNSET,
     cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-    severity: int = 100,
+    severity: float = 100.0,
 ) -> list[str | RGBTuple | RGBATuple]:
     """
     Get colors from a colorset name, colormap sampling, or explicit colors.
@@ -260,7 +260,7 @@ def get_colorset(
     transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
     factor: float | _Unset = _UNSET,
     cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-    severity: int = 100,
+    severity: float = 100.0,
 ) -> list[str | RGBTuple | RGBATuple]:
     """
     Return a color sequence by name, converted to the requested format.
@@ -335,7 +335,7 @@ def get_namedcolor(
     transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
     factor: float | _Unset = _UNSET,
     cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-    severity: int = 100,
+    severity: float = 100.0,
 ) -> str | RGBTuple | RGBATuple | None:
     """
     Resolve a named color to the requested format.
@@ -466,7 +466,7 @@ def _apply_color_modifiers(
     transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
     factor: float | _Unset = _UNSET,
     cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-    severity: int = 100,
+    severity: float = 100.0,
 ) -> list[str | RGBTuple | RGBATuple]:
     """
     Apply a color transform, then an optional CVD simulation.
@@ -487,7 +487,7 @@ def _apply_color_modifiers(
         Type of colorblindness to simulate after `transform`. Can be
         shorthanded to `'d'`, `'p'`, `'t'`. If `'all'`, simulates all
         cvd types. If `None`, no colorblindness simulation is applied.
-    severity : int, optional, default=100
+    severity : float, optional, default=100
         CVD severity in [0, 100]. Ignored if `cvd_type` is None.
 
     Returns

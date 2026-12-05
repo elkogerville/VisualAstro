@@ -100,7 +100,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
         factor: float | _Unset = _UNSET,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100,
+        severity: float = 100.0,
     ):
         """
         Get a colorset by name or alias.
@@ -221,7 +221,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
         factor: float | _Unset = _UNSET,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly', 'all'] | None = None,
-        severity: int = 100,
+        severity: float = 100.0,
         width: float | int | None = 8,
         savefig: bool = False
     ) -> None:
@@ -322,7 +322,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         ncols: int = 4,
         factor: float | _Unset = _UNSET,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly', 'all'] | None = None,
-        severity: int = 100,
+        severity: float = 100.0,
     ) -> None:
         """
         Plot a sample figure demonstrating a VisualAstro color set.
@@ -444,7 +444,7 @@ class Colors(_ColorRegistry[ColorType]):
         transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
         factor: float | _Unset = _UNSET,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100,
+        severity: float = 100.0,
     ):
         """
         Retrieve a single color to the requested format, optionally applying a
@@ -500,7 +500,7 @@ class Colors(_ColorRegistry[ColorType]):
         transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None = None,
         factor: int | float = 0.5,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100
+        severity: float = 100.0
     ):
         """
         Plot a grid of colors with their names.
