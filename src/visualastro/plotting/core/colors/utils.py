@@ -111,13 +111,15 @@ def _find_colorset(name: str) -> tuple[str, bool]:
     return resolved, reverse
 
 
-def _is_colorset(name: str) -> bool:
+def _is_colorset(name: Any) -> bool:
     """Return `True` if `name` is a known colorset (optionally ending in '_r')."""
-    try:
-        _find_colorset(name)
-    except ValueError:
-        return False
-    return True
+    if isinstance(name, str):
+        try:
+            _find_colorset(name)
+        except (ValueError, TypeError):
+            return False
+        return True
+    return False
 
 
 def _is_color_like(color: Any) -> TypeGuard[ColorType]:

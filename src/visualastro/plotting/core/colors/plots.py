@@ -668,11 +668,12 @@ def plot_colortable(
 
 def _has_color_mapping(mappable: ScalarMappable) -> bool:
     """Check that a ScalarMappable instance has valid data for a colormap"""
-    return (
-        mappable is not None
-        and isinstance(mappable, ScalarMappable)
-        and mappable.get_array() is not None
-    )
+    if not isinstance(mappable, ScalarMappable):
+        return False
+    arr = mappable.get_array()
+    if arr is None:
+        return False
+    return not (arr.ndim == 3 and arr.shape[-1] in (3, 4))
 
 
 def _resolve_scatter_norm(c_list, norm_method, log_floor=1e-10):
