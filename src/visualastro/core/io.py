@@ -407,6 +407,7 @@ def imread(
 
 def savefig(
     filename: str | None = None,
+    *,
     dpi: float | Literal['figure'] | _Unset = _UNSET,
     pdf_compression: int | _Unset = _UNSET,
     transparent: bool = False,
