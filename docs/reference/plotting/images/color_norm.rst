@@ -102,6 +102,20 @@ limits to :func:`color_stretch`. Manual clipping of ``data`` is not needed.
     <astropy.visualization.mpl_normalize.ImageNormalize at 0x...>
 
 
+Diverging Data
+^^^^^^^^^^^^^^
+
+For data with a meaningful midpoint, such as a background-subtracted image or a residual map, ``vcenter``
+builds a ``TwoSlopeNorm`` that pivots at the given value. The pivot is pinned to the middle of the colormap
+and each side is scaled independently, so a diverging colormap stays centered on ``vcenter`` even when the
+data are strongly asymmetric around it, as in the example below. ``vcenter`` is only valid with a linear
+stretch (``None``, ``'linear'``, or ``LinearStretch``) and cannot be combined with ``scale``. The limits
+must satisfy ``vmin < vcenter < vmax``. ``clip`` is ignored, since ``TwoSlopeNorm`` has no clip option.
+
+.. plot:: ../examples/plotting/images/plot_color_norm_twoslope.py
+    :include-source: True
+
+
 Clipping
 ^^^^^^^^
 

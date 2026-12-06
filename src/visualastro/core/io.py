@@ -556,8 +556,14 @@ def example_spectrum() -> Spectrum:
     return Spectrum.read(_get_data_path('SN1987A_north.fits'))
 
 
+def example_fits() -> str:
+    """Return the path to the VisualAstro example fits file."""
+    return _get_data_path('M16_ha.fits')
+
+
 def _get_data_path(name: str) -> str:
-    """Return the filesystem path of a bundled data file.
+    """
+    Return the filesystem path of a bundled data file.
 
     Parameters
     ----------

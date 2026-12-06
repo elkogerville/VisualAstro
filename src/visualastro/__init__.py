@@ -153,6 +153,11 @@ from visualastro.plotting.core.image_utils import (
 )
 from visualastro.plotting.core.legend import legend
 from visualastro.plotting.core.lines import axhlines, axvlines, grid, wcsgrid
+from visualastro.plotting.core.stretch import (
+    color_interval,
+    color_norm,
+    color_stretch,
+)
 from visualastro.plotting.core.style import (
     print_rcParams,
     reset_rcParams,
