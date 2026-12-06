@@ -520,3 +520,52 @@ def _params_from_explicit(
         _param(name, explicit.get(name, _UNSET), default)
         for name, default in defaults.items()
     ]
+
+
+def _update_kwargs_from_params(
+    kwargs: dict[str, Any],
+    params: SimpleNamespace,
+    names: Sequence[str],
+) -> None:
+    """
+    Copy non-`_UNSET` attributes of `params` into `kwargs` in place.
+
+    Parameters
+    ----------
+    kwargs : dict[str, Any]
+        Target dict. Modified in place.
+    params : Any
+        Object exposing `names` as attributes.
+    names : Sequence[str]
+        Attribute names to copy.
+    """
+    kwargs.update({
+        name: value
+        for name in names
+        if (value := getattr(params, name)) is not _UNSET
+    })
+
+
+def _raise_if_set(reason: str, /, **kwargs: Any) -> None:
+    """
+    Raise if any keyword argument is set.
+
+    An argument counts as set if it is neither `None` nor `_UNSET`.
+
+    Parameters
+    ----------
+    reason : str
+        Why the arguments are not allowed, e.g. `"'norm' is given"`.
+        Positional-only.
+    **kwargs : Any
+        Argument names mapped to their values.
+
+    Raises
+    ------
+    ValueError
+        If any argument in `kwargs` is set.
+    """
+    given = [k for k, v in kwargs.items() if v is not None and v is not _UNSET]
+    if given:
+        names = ', '.join(f"'{k}'" for k in given)
+        raise ValueError(f'{names} not allowed when {reason}.')
