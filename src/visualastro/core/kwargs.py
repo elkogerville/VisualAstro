@@ -6,6 +6,7 @@ Description:
     Functions for kwargs and aliases within VisualAstro.
 """
 
+from collections.abc import Sequence
 from types import SimpleNamespace
 from typing import Any
 
@@ -21,7 +22,9 @@ from visualastro.core.configuration import _UNSET, _resolve_default, _Unset
 # in a function, provided that the function uses the `_resolve_kwargs` interface.
 # Ensure that the values are tuples even for single items, meaning: 'key': (value,),
 KWARG_ALIASES: dict['str', tuple[str, ...]] = {
-    'color': ('colors',),
+    'colors': ('color', 'c'),
+    'color': ('c',),
+    'c': ('color',),
     'edgecolor': ('edgecolors', 'ec'),
     'facecolor': ('facecolors', 'fc'),
     'marker': ('markers', 'm'),
@@ -80,9 +83,11 @@ KwargSpec = tuple[str, Any]
 
 def _resolve_kwargs(
     kwargs: dict,
+    *,
     params: list[ParamSpec] | None = None,
     additional_kwargs: list[KwargSpec] | None = None,
-    copy_kwargs: list[KwargSpec] | None = None
+    copy_kwargs: list[KwargSpec] | None = None,
+    update_names: tuple[str, ...] | None = None
 ) -> SimpleNamespace:
     """
     Resolve keyword arguments into a namespace of normalized parameters.
@@ -203,7 +208,11 @@ def _resolve_kwargs(
                 continue
             out[name] = _pop_kwargs(kwargs, name, default)
 
-    return SimpleNamespace(**out)
+    parameters = SimpleNamespace(**out)
+    if update_names is not None:
+        _update_kwargs_from_params(kwargs, parameters, update_names)
+
+    return parameters
 
 
 def _get_kwargs(
