@@ -48,9 +48,9 @@ Custom stretch:
 
     >>> # parameter-free stretches
     >>> va.color_stretch('linear')
-    <astropy.visualization.stretch.LinearStretch at 0x...>
+    <astropy.visualization.stretch.LinearStretch object at 0x...>
     >>> va.color_stretch('sqrt')
-    <astropy.visualization.stretch.SqrtStretch at 0x...>
+    <astropy.visualization.stretch.SqrtStretch object at 0x...>
 
 
 Scale Parameter
@@ -70,13 +70,13 @@ to be supplied as the exponent. ``scale`` is not accepted for ``'linear'``, ``'s
 
     >>> # Astropy default scaling a
     >>> va.color_stretch('asinh')
-    <astropy.visualization.stretch.AsinhStretch at 0x...>
+    <astropy.visualization.stretch.AsinhStretch object at 0x...>
 
     >>> # explicit a
     >>> va.color_stretch('asinh', scale=0.05)
-    <astropy.visualization.stretch.AsinhStretch at 0x...>
+    <astropy.visualization.stretch.AsinhStretch object at 0x...>
     >>> va.color_stretch('log', scale=100)
-    <astropy.visualization.stretch.LogStretch at 0x...>
+    <astropy.visualization.stretch.LogStretch object at 0x...>
 
     >>> # exponent
     >>> va.color_stretch('power', scale=2)
@@ -102,10 +102,10 @@ are dropped before the mapping is computed.
 
     >>> # all finite values
     >>> va.color_stretch('histeq', data=data)
-    <astropy.visualization.stretch.HistEqStretch at 0x...>
+    <astropy.visualization.stretch.HistEqStretch object at 0x...>
 
     >>> # only values inside the display limits
     >>> vmin, vmax = va.color_interval(data, interval='zscale')
     >>> clipped = data[(data >= vmin) & (data <= vmax)]
     >>> va.color_stretch('histeq', data=clipped)
-    >>> <astropy.visualization.stretch.HistEqStretch at 0x...>
+    <astropy.visualization.stretch.HistEqStretch object at 0x...>

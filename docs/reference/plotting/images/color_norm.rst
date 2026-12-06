@@ -78,6 +78,9 @@ interval for that bound only and leaves the other one to the interval.
 
 .. code-block:: python
 
+    >>> import visualastro as va
+    >>> import numpy as np
+    >>> data = np.random.rand(10,10)
     >>> # interval only
     >>> norm = va.color_norm(data, 'sqrt', interval=99.5)
 
@@ -99,7 +102,7 @@ limits to :func:`color_stretch`. Manual clipping of ``data`` is not needed.
     >>> import numpy as np
     >>> import visualastro as va
     >>> va.color_norm(np.random.rand(10,10), 'histeq', interval='zscale')
-    <astropy.visualization.mpl_normalize.ImageNormalize at 0x...>
+    <astropy.visualization.mpl_normalize.ImageNormalize object at 0x...>
 
 
 Diverging Data
