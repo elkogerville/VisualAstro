@@ -313,7 +313,6 @@ def _pop_prefixed(
     its canonical name via `_ALIAS_TO_CANONICAL` (built from `KWARG_ALIASES`).
     Stripped names that are not registered aliases are kept unchanged.
 
-
     Parameters
     ----------
     kwargs : dict[str, Any]
@@ -330,7 +329,6 @@ def _pop_prefixed(
         Value used for `base` when it is absent from `kwargs`. If `_UNSET`,
         `base` is omitted from the output when absent. Ignored if `base` is
         None.
-
 
     Returns
     -------

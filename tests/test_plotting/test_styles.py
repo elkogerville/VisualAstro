@@ -13,7 +13,7 @@ import visualastro as va
 
 class TestPlotStyles:
     def test_styles_available(self):
-        va_styles = va.styles.available
+        va_styles = va.style.available
         mpl_styles = plt.style.available
         assert len(va_styles) > 0
         assert all([vs in mpl_styles for vs in va_styles])
