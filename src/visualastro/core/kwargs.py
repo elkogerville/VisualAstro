@@ -6,6 +6,7 @@ Description:
     Functions for kwargs and aliases within VisualAstro.
 """
 
+from collections.abc import Sequence
 from types import SimpleNamespace
 from typing import Any
 
@@ -21,7 +22,9 @@ from visualastro.core.configuration import _UNSET, _resolve_default, _Unset
 # in a function, provided that the function uses the `_resolve_kwargs` interface.
 # Ensure that the values are tuples even for single items, meaning: 'key': (value,),
 KWARG_ALIASES: dict['str', tuple[str, ...]] = {
-    'color': ('colors',),
+    'colors': ('color', 'c'),
+    'color': ('c',),
+    'c': ('color',),
     'edgecolor': ('edgecolors', 'ec'),
     'facecolor': ('facecolors', 'fc'),
     'marker': ('markers', 'm'),
@@ -80,9 +83,11 @@ KwargSpec = tuple[str, Any]
 
 def _resolve_kwargs(
     kwargs: dict,
+    *,
     params: list[ParamSpec] | None = None,
     additional_kwargs: list[KwargSpec] | None = None,
-    copy_kwargs: list[KwargSpec] | None = None
+    copy_kwargs: list[KwargSpec] | None = None,
+    update_names: tuple[str, ...] | None = None
 ) -> SimpleNamespace:
     """
     Resolve keyword arguments into a namespace of normalized parameters.
@@ -134,6 +139,14 @@ def _resolve_kwargs(
         arguments that are also resolved into the returned namespace.
 
         Aliases defined in `KWARG_ALIASES` are respected during lookup.
+    update_names : tuple[str, ...] | None, optional, default=None
+        Names of resolved parameters to write back into `kwargs` in place
+        after resolution. If `None`, `kwargs` is not updated.
+
+        Each name must be an attribute of the returned namespace, otherwise
+        an ``AttributeError`` is raised. Values that are ``_UNSET`` are skipped.
+        Useful when `kwargs` is forwarded downstream and the callee needs the resolved
+        values, including defaults and alias-normalized keys, rather than the originals.
 
     Returns
     -------
@@ -203,7 +216,11 @@ def _resolve_kwargs(
                 continue
             out[name] = _pop_kwargs(kwargs, name, default)
 
-    return SimpleNamespace(**out)
+    parameters = SimpleNamespace(**out)
+    if update_names is not None:
+        _update_kwargs_from_params(kwargs, parameters, update_names)
+
+    return parameters
 
 
 def _get_kwargs(
@@ -296,7 +313,6 @@ def _pop_prefixed(
     its canonical name via `_ALIAS_TO_CANONICAL` (built from `KWARG_ALIASES`).
     Stripped names that are not registered aliases are kept unchanged.
 
-
     Parameters
     ----------
     kwargs : dict[str, Any]
@@ -313,7 +329,6 @@ def _pop_prefixed(
         Value used for `base` when it is absent from `kwargs`. If `_UNSET`,
         `base` is omitted from the output when absent. Ignored if `base` is
         None.
-
 
     Returns
     -------
@@ -428,7 +443,8 @@ def _extract_kwargs(
     kwargs: dict,
     params: list[ParamSpec] | None = None,
     additional_kwargs: list[KwargSpec] | None = None,
-    copy_kwargs: list[KwargSpec] | None = None
+    copy_kwargs: list[KwargSpec] | None = None,
+    update_names: tuple[str, ...] | None = None
 ) -> dict:
     """
     Helper function for to return the output of _resolve_kwargs
@@ -436,7 +452,13 @@ def _extract_kwargs(
 
     See `visualastro.core.io._resolve_kwargs` for documentation.
     """
-    return vars(_resolve_kwargs(kwargs, params, additional_kwargs, copy_kwargs))
+    return vars(_resolve_kwargs(
+        kwargs,
+        params=params,
+        additional_kwargs=additional_kwargs,
+        copy_kwargs=copy_kwargs,
+        update_names=update_names,
+    ))
 
 
 def _param(name: str, value: Any, default: Any) -> ParamSpec:
@@ -496,3 +518,52 @@ def _params_from_explicit(
         _param(name, explicit.get(name, _UNSET), default)
         for name, default in defaults.items()
     ]
+
+
+def _update_kwargs_from_params(
+    kwargs: dict[str, Any],
+    params: SimpleNamespace,
+    names: Sequence[str],
+) -> None:
+    """
+    Copy non-`_UNSET` attributes of `params` into `kwargs` in place.
+
+    Parameters
+    ----------
+    kwargs : dict[str, Any]
+        Target dict. Modified in place.
+    params : Any
+        Object exposing `names` as attributes.
+    names : Sequence[str]
+        Attribute names to copy.
+    """
+    kwargs.update({
+        name: value
+        for name in names
+        if (value := getattr(params, name)) is not _UNSET
+    })
+
+
+def _raise_if_set(reason: str, /, **kwargs: Any) -> None:
+    """
+    Raise if any keyword argument is set.
+
+    An argument counts as set if it is neither `None` nor `_UNSET`.
+
+    Parameters
+    ----------
+    reason : str
+        Why the arguments are not allowed, e.g. `"'norm' is given"`.
+        Positional-only.
+    **kwargs : Any
+        Argument names mapped to their values.
+
+    Raises
+    ------
+    ValueError
+        If any argument in `kwargs` is set.
+    """
+    given = [k for k, v in kwargs.items() if v is not None and v is not _UNSET]
+    if given:
+        names = ', '.join(f"'{k}'" for k in given)
+        raise ValueError(f'{names} not allowed when {reason}.')

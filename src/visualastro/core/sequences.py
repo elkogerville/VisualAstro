@@ -68,7 +68,7 @@ def _cycle(data, i):
     return data[int(i) % len(data)]
 
 
-def match_length(lst: list, reference_list: list) -> list:
+def match_length(lst: list, ref: list | int) -> list:
     """
     Cycle or crop a list to match the length of a reference sequence.
 
@@ -76,15 +76,17 @@ def match_length(lst: list, reference_list: list) -> list:
     ----------
     lst : list
         Sequence to extend or crop.
-    ref : list
+    ref : list | int
         Reference sequence whose length `lst` is matched to.
+        Can also be an int.
 
     Returns
     -------
     list :
         `lst` cycled (if shorter) or cropped (if longer) to len(ref).
     """
-    return list(islice(cycle(lst), len(reference_list)))
+    ref_len = ref if isinstance(ref, int) else len(ref)
+    return list(islice(cycle(lst), ref_len))
 
 
 @overload

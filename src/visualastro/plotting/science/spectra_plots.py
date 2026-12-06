@@ -57,7 +57,7 @@ from visualastro.core.numerical import interpolate as _interpolate
 from visualastro.core.numerical import mask_within_range
 from visualastro.core.sequences import _cycle, _unwrap_if_single
 from visualastro.core.units import (
-    convert_quantity,
+    _convert_quantity,
     ensure_common_unit,
     get_unit,
 )
@@ -214,7 +214,7 @@ def _extract_single_cube_spectrum(
         )
 
     spectral_axis = shift_to_rest_frame(cube.spectral_axis, radial_vel)
-    spectral_axis = convert_quantity(spectral_axis, unit, equivalencies=u.spectral())
+    spectral_axis = _convert_quantity(spectral_axis, unit, equivalencies=u.spectral())
 
     flux = u.Quantity(getattr(cube, flux_extract_method)(axis=(1, 2), how=extract_mode))
 

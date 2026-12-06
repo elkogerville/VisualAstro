@@ -18,6 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from astropy.io.fits import Header
 from astropy.units import physical
+from astropy.visualization import BaseInterval, BaseStretch
 from astropy.wcs import WCS
 from matplotlib import font_manager
 from matplotlib.colors import Colormap
@@ -483,12 +484,14 @@ class VisualAstroConfig(PrettyRepr, ResetConfig):
     cmap: Colormap | str = 'turbo'
     sample_cmap: Colormap | str = 'turbo'
     origin: Literal['lower', 'upper'] = 'lower'
-    norm: Literal['asinh', 'asinhnorm', 'log', 'power', 'twoslope', 'linear'] | None = 'asinh'
+    norm: Literal['asinh', 'asinhnorm', 'log', 'power', 'twoslope', 'linear'] | None = None
     linear_width: float = 1 # AsinhNorm linear width
     gamma: float = 0.5 # PowerNorm exponent
     vmin: float | None = None
     vmax: float | None = None
     percentile: tuple[float, float] | None = (3.0, 99.5)
+    interval: str | float | tuple[float, float] | BaseInterval | None = 99.0
+    stretch: str | BaseStretch | None = None
     aspect: Literal['auto', 'equal'] | float | None = None
 
     axes: AxesConfig = field(default_factory=AxesConfig)

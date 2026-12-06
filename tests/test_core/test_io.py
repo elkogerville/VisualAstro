@@ -52,7 +52,7 @@ class TestResolveKwargs:
         linestyle = _UNSET
         kwargs = {'lw': 2, 'xpad': 5}
         params = [_param('linestyle', linestyle, 'solid')]
-        out = _resolve_kwargs(kwargs, params)
+        out = _resolve_kwargs(kwargs, params=params)
 
         assert kwargs == {'lw': 2, 'xpad': 5}
         assert out.linestyle == 'solid'
@@ -60,7 +60,7 @@ class TestResolveKwargs:
     def test_param_assignment_from_kwargs(self):
         kwargs = {'ls': '--', 'xpad': 5}
         params = [_param('linestyle', _UNSET, 'solid')]
-        out = _resolve_kwargs(kwargs, params)
+        out = _resolve_kwargs(kwargs, params=params)
 
         assert kwargs == {'xpad': 5}
         assert out.linestyle == '--'
@@ -68,7 +68,7 @@ class TestResolveKwargs:
     def test_param_assignment(self):
         kwargs = {'xpad': 5}
         params = [_param('linestyle', '-.', 'solid')]
-        out = _resolve_kwargs(kwargs, params)
+        out = _resolve_kwargs(kwargs, params=params)
 
         assert kwargs == {'xpad': 5}
         assert out.linestyle == '-.'
@@ -78,7 +78,7 @@ class TestResolveKwargs:
 
         out = _resolve_kwargs(
             kwargs,
-            [
+            params=[
                 _param('linestyle', _UNSET, 'solid'),
                 _param('alpha', _UNSET, 1.0),
             ]
@@ -93,7 +93,7 @@ class TestResolveKwargs:
 
         out = _resolve_kwargs(
             kwargs,
-            [_param('label', None, 'default')]
+            params=[_param('label', None, 'default')]
         )
 
         assert out.label is None
@@ -125,7 +125,7 @@ class TestResolveKwargs:
 
         _resolve_kwargs(
             kwargs,
-            [_param('linestyle', _UNSET, 'solid')]
+            params=[_param('linestyle', _UNSET, 'solid')]
         )
 
         assert kwargs == {'meow': 1, 'omghi': 2}
@@ -135,7 +135,7 @@ class TestResolveKwargs:
 
         _resolve_kwargs(
             kwargs,
-            [_param('linestyle', _UNSET, 'solid')]
+            params=[_param('linestyle', _UNSET, 'solid')]
         )
 
         assert 'ls' not in kwargs
@@ -152,7 +152,7 @@ class TestResolveKwargs:
     def test_returns_namespace(self):
         out = _resolve_kwargs(
             {},
-            [_param('alpha', _UNSET, 1.0)]
+            params=[_param('alpha', _UNSET, 1.0)]
         )
 
         assert isinstance(out, SimpleNamespace)
@@ -162,7 +162,7 @@ class TestResolveKwargs:
         name = 'intruderalert'
         out = _resolve_kwargs(
             {},
-            [_param(name, 'redspyisinthebase', [1,1,1,'uhhhh',1])]
+            params=[_param(name, 'redspyisinthebase', [1,1,1,'uhhhh',1])]
         )
         assert out.intruderalert == 'redspyisinthebase'
 

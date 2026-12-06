@@ -36,7 +36,6 @@ from visualastro.optional_dependencies._specutils import (
 )
 
 __all__ = [
-    'convert_quantity',
     'get_unit',
     'get_units',
     'get_spectral_unit',
@@ -47,64 +46,11 @@ __all__ = [
     'to_fits_unit',
     'get_unit_label',
     'ensure_common_unit',
-    'stack_quantities',
 ]
 
 
 # define units
 u.def_physical_type(u.solMass/u.yr, 'Star Formation Rate')
-
-
-def convert_quantity(
-    quantity,
-    unit,
-    *,
-    equivalencies=None,
-    on_failure: Literal['warn', 'ignore', 'raise'] = 'warn',
-):
-    """
-    Convert an Astropy Quantity to a specified unit.
-
-    Parameters
-    ----------
-    quantity : astropy.units.Quantity
-        Input quantity to convert.
-    unit : str or astropy.units.Unit or None
-        Target unit. If None, the input is returned unchanged.
-    equivalencies : list or None, optional
-        Unit equivalencies to use during conversion
-        (e.g. `spectral()`). Default is None.
-    on_failure : {'warn', 'ignore', 'raise'}, optional, default='warn'
-        Behavior if unit conversion fails.
-
-    Returns
-    -------
-    astropy.units.Quantity
-        Converted quantity, or the original quantity if conversion
-        fails and `on_failure` is not `'raise'`.
-
-    Raises
-    ------
-    UnitConversionError
-        If conversion fails and `on_failure='raise'`.
-    """
-    if unit is None:
-        return quantity
-
-    target_unit = to_unit(unit)
-
-    try:
-        return quantity.to(target_unit, equivalencies=equivalencies)
-    except UnitConversionError:
-        if on_failure == 'raise':
-            raise UnitConversionError
-        if on_failure == 'warn':
-            warnings.warn(
-                f'Could not convert from {quantity.unit} to {target_unit}; '
-                f'leaving quantity unchanged.',
-                stacklevel=2
-            )
-        return quantity
 
 
 def get_unit(obj: Any) -> UnitBase | StructuredUnit | None:
@@ -601,34 +547,155 @@ def ensure_common_unit(
     return ref_unit
 
 
-def stack_quantities(quantities: list[u.Quantity]) -> u.Quantity:
+def _convert_quantity(
+    quantity: u.Quantity,
+    unit: str | u.UnitBase | u.StructuredUnit | None = None,
+    *,
+    equivalencies: list | None = None,
+    on_failure: Literal['warn', 'ignore', 'raise'] = 'warn',
+) -> u.Quantity:
     """
-    Stack multiple quantities into a single quantity array.
+    Convert an Astropy Quantity to a specified unit.
 
     Parameters
     ----------
-    quantities : list[u.Quantity]
-        List of Quantity objects to stack. All must have compatible units.
+    quantity : astropy.units.Quantity
+        Input quantity to convert.
+    unit : str | astropy.units.UnitBase | None
+        Target unit. If `None`, the input is returned unchanged.
+    equivalencies : list | None, optional, default=None
+        Unit equivalencies to use during conversion
+        (e.g. `spectral()`).
+    on_failure : {'warn', 'ignore', 'raise'}, optional, default='warn'
+        Behavior if the conversion is not possible.
 
     Returns
     -------
-    u.Quantity
-        Stacked quantity with combined values and common unit.
+    astropy.units.Quantity
+        Converted quantity, or the original quantity if conversion
+        fails and `on_failure` is not `'raise'`.
 
     Raises
     ------
     ValueError
-        If any element is not a Quantity or units are incompatible.
+        If `on_failure` is invalid, or `unit` cannot be parsed.
+    TypeError
+        If `quantity` is not a `Quantity`.
+    UnitConversionError
+        If conversion fails and `on_failure='raise'`.
     """
-    for i, q in enumerate(quantities):
-        if not isinstance(q, u.Quantity):
-            raise ValueError(
-                f'Non-Quantity at index {i}: got {type(q).__name__}'
-            )
-    ref_unit = ensure_common_unit(quantities, on_mismatch='raise')
-    values = [q.value for q in quantities]
+    if on_failure not in ('warn', 'ignore', 'raise'):
+        raise ValueError(
+            f"on_failure must be 'warn', 'ignore' or 'raise', got {on_failure!r}."
+        )
+    if unit is None:
+        return quantity
+    if not isinstance(quantity, u.Quantity):
+        raise TypeError(
+            f'quantity must be a Quantity, got {type(quantity).__name__}.'
+        )
 
-    return u.Quantity(values, unit=ref_unit)
+    target_unit = to_unit(unit)
+    if target_unit is None:
+        raise ValueError(f'Could not interpret {unit!r} as a unit.')
+
+    try:
+        return quantity.to(target_unit, equivalencies=equivalencies)
+    except UnitConversionError:
+        if on_failure == 'raise':
+            raise
+        if on_failure == 'warn':
+            warnings.warn(
+                f'Could not convert from {quantity.unit} to {target_unit}; '
+                'leaving quantity unchanged.',
+                stacklevel=2,
+            )
+        return quantity
+
+
+def _convert_if_quantity(
+    data: Any,
+    unit: str | u.UnitBase | u.StructuredUnit | None = None,
+    *,
+    equivalencies: list | None = None,
+    on_failure: Literal['warn', 'ignore', 'raise'] = 'raise',
+) -> Any | u.Quantity:
+    """
+    Convert `data` to `unit` if it is a Quantity, else return it unchanged.
+
+    Parameters
+    ----------
+    data : Any
+        Input data. Only `astropy.units.Quantity` instances are converted.
+    unit : str | astropy.units.UnitBase | None
+        Target unit. If `None`, `data` is returned unchanged.
+    equivalencies : list | None, optional, default=None
+        Unit equivalencies to use during conversion.
+    on_failure : {'warn', 'ignore', 'raise'}, optional, default='raise'
+        Behavior if the conversion is not possible. See `_convert_quantity`.
+
+    Returns
+    -------
+    Any
+        Converted `Quantity`, or `data` unchanged.
+
+    Raises
+    ------
+    ValueError
+        If `unit` cannot be parsed, or `on_failure` is invalid.
+    UnitConversionError
+        If conversion fails and `on_failure='raise'`.
+    """
+    if unit is None or not isinstance(data, u.Quantity):
+        return data
+    return _convert_quantity(
+        data, unit, equivalencies=equivalencies, on_failure=on_failure
+    )
+
+
+def _strip_quantity(
+    data: Any,
+    unit: str | u.UnitBase | u.StructuredUnit | None = None,
+    *,
+    equivalencies: list | None = None,
+    on_failure: Literal['warn', 'ignore', 'raise'] = 'raise',
+) -> Any:
+    """
+    Convert `data` to `unit` if it is a Quantity, then strip the unit.
+
+    Parameters
+    ----------
+    data : Any
+        Input data. Only `astropy.units.Quantity` instances are converted
+        and stripped; anything else is returned unchanged.
+    unit : str | astropy.units.UnitBase | None, optional, default=None
+        Target unit. If `None`, the unit of `data` is stripped without
+        conversion.
+    equivalencies : list | None, optional, default=None
+        Unit equivalencies to use during conversion.
+    on_failure : {'warn', 'ignore', 'raise'}, optional, default='raise'
+        Behavior if the conversion is not possible. See `_convert_quantity`.
+        With `'warn'` or `'ignore'`, the unconverted value is stripped in
+        its own unit.
+
+    Returns
+    -------
+    Any
+        Unitless value (scalar or `np.ndarray`), or `data` unchanged.
+
+    Raises
+    ------
+    ValueError
+        If `unit` cannot be parsed, or `on_failure` is invalid.
+    UnitConversionError
+        If conversion fails and `on_failure='raise'`.
+    """
+    if not isinstance(data, u.Quantity):
+        return data
+    data = _convert_if_quantity(
+        data, unit, equivalencies=equivalencies, on_failure=on_failure
+    )
+    return data.value
 
 
 def _is_spectral_axis(obj: Any) -> bool:

@@ -407,6 +407,7 @@ def imread(
 
 def savefig(
     filename: str | None = None,
+    *,
     dpi: float | Literal['figure'] | _Unset = _UNSET,
     pdf_compression: int | _Unset = _UNSET,
     transparent: bool = False,
@@ -447,13 +448,13 @@ def savefig(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('dpi', dpi, config.savefig.dpi),
             _param('pdf_compression', pdf_compression, config.savefig.pdf_compression),
             _param('transparent', transparent, config.savefig.transparent),
             _param('bbox_inches', bbox_inches, config.savefig.bbox_inches),
         ],
-        [
+        additional_kwargs=[
             _kwarg('facecolor', 'auto'),
             _kwarg('edgecolor', 'auto'),
         ]
@@ -555,8 +556,14 @@ def example_spectrum() -> Spectrum:
     return Spectrum.read(_get_data_path('SN1987A_north.fits'))
 
 
+def example_fits() -> str:
+    """Return the path to the VisualAstro example fits file."""
+    return _get_data_path('M16_ha.fits')
+
+
 def _get_data_path(name: str) -> str:
-    """Return the filesystem path of a bundled data file.
+    """
+    Return the filesystem path of a bundled data file.
 
     Parameters
     ----------

@@ -29,6 +29,7 @@ from visualastro.plotting.core.colors.plots import (
     plot_colortable,
     preview_colorset,
 )
+from visualastro.plotting.core.colors.utils import _is_colorset
 
 __all__ = ['Colorsets', 'Colors']
 
@@ -100,7 +101,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
         factor: float | _Unset = _UNSET,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100,
+        severity: float = 100.0,
     ):
         """
         Get a colorset by name or alias.
@@ -221,7 +222,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
         factor: float | _Unset = _UNSET,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly', 'all'] | None = None,
-        severity: int = 100,
+        severity: float = 100.0,
         width: float | int | None = 8,
         savefig: bool = False
     ) -> None:
@@ -274,7 +275,11 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         """
         if colorset is not None:
             if isinstance(colorset, str):
-                colors = self.get(colorset, transform=None, cvd_type=None)
+                if _is_colorset(colorset):
+                    # transform and cvd_type must be None because they are applied below
+                    colors = self.get(colorset, transform=None, cvd_type=None)
+                else:
+                    colors = [colorset]
             else:
                 colors = colorset
             plot_colors(
@@ -297,7 +302,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
             reverse=reverse,
         )
         if len(query) == 0:
-            raise ValueError("Query returned zero results!")
+            raise ValueError('Query returned zero results!')
         plot_colors(
             color=query,
             show_color_name=show_color_name,
@@ -322,7 +327,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         ncols: int = 4,
         factor: float | _Unset = _UNSET,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly', 'all'] | None = None,
-        severity: int = 100,
+        severity: float = 100.0,
     ) -> None:
         """
         Plot a sample figure demonstrating a VisualAstro color set.
@@ -444,7 +449,7 @@ class Colors(_ColorRegistry[ColorType]):
         transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None | _Unset = _UNSET,
         factor: float | _Unset = _UNSET,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100,
+        severity: float = 100.0,
     ):
         """
         Retrieve a single color to the requested format, optionally applying a
@@ -500,7 +505,7 @@ class Colors(_ColorRegistry[ColorType]):
         transform: Literal['lighten', 'darken', 'saturate', 'desaturate'] | None = None,
         factor: int | float = 0.5,
         cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100
+        severity: float = 100.0
     ):
         """
         Plot a grid of colors with their names.

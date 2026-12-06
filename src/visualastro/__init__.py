@@ -70,14 +70,12 @@ from visualastro.core.sequences import (
 )
 from visualastro.core.stats import normalize, percent_difference, relative_error
 from visualastro.core.units import (
-    convert_quantity,
     ensure_common_unit,
     get_physical_type,
     get_spectral_unit,
     get_unit,
     get_unit_label,
     get_units,
-    stack_quantities,
     to_fits_unit,
     to_latex_unit,
     to_unit,
@@ -155,6 +153,11 @@ from visualastro.plotting.core.image_utils import (
 )
 from visualastro.plotting.core.legend import legend
 from visualastro.plotting.core.lines import axhlines, axvlines, grid, wcsgrid
+from visualastro.plotting.core.stretch import (
+    color_interval,
+    color_norm,
+    color_stretch,
+)
 from visualastro.plotting.core.style import (
     print_rcParams,
     reset_rcParams,
@@ -299,7 +302,7 @@ def _register_styles():
 
 from visualastro.optional_dependencies import _scienceplots
 
-styles = _register_styles()
+style = _register_styles()
 
 
 # REGISTER COLORSETS
