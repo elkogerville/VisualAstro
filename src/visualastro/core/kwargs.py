@@ -139,6 +139,14 @@ def _resolve_kwargs(
         arguments that are also resolved into the returned namespace.
 
         Aliases defined in `KWARG_ALIASES` are respected during lookup.
+    update_names : tuple[str, ...] | None, optional, default=None
+        Names of resolved parameters to write back into `kwargs` in place
+        after resolution. If `None`, `kwargs` is not updated.
+
+        Each name must be an attribute of the returned namespace, otherwise
+        an ``AttributeError`` is raised. Values that are ``_UNSET`` are skipped.
+        Useful when `kwargs` is forwarded downstream and the callee needs the resolved
+        values, including defaults and alias-normalized keys, rather than the originals.
 
     Returns
     -------
@@ -437,7 +445,8 @@ def _extract_kwargs(
     kwargs: dict,
     params: list[ParamSpec] | None = None,
     additional_kwargs: list[KwargSpec] | None = None,
-    copy_kwargs: list[KwargSpec] | None = None
+    copy_kwargs: list[KwargSpec] | None = None,
+    update_names: tuple[str, ...] | None = None
 ) -> dict:
     """
     Helper function for to return the output of _resolve_kwargs
@@ -445,7 +454,13 @@ def _extract_kwargs(
 
     See `visualastro.core.io._resolve_kwargs` for documentation.
     """
-    return vars(_resolve_kwargs(kwargs, params, additional_kwargs, copy_kwargs))
+    return vars(_resolve_kwargs(
+        kwargs,
+        params=params,
+        additional_kwargs=additional_kwargs,
+        copy_kwargs=copy_kwargs,
+        update_names=update_names,
+    ))
 
 
 def _param(name: str, value: Any, default: Any) -> ParamSpec:
