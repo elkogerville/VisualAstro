@@ -3,7 +3,7 @@ import numpy as np
 
 import visualastro as va
 
-plt.style.use(['minimal', 'concrete'])
+plt.style.use(['full', 'concrete'])
 
 rng = np.random.default_rng(42)
 n = 2000
