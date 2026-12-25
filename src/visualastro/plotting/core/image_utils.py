@@ -388,20 +388,14 @@ def thorlabs_logo(
     ax.add_artist(ab)
 
 
-def _is_rgb(
-    data: Any,
-    arr: np.ndarray,
-    rgb: bool | None = None,
-) -> bool:
+def _is_rgb(data: Any, rgb: bool | None = None) -> bool:
     """
     Decide whether `data` is an RGB(A) image rather than a cube.
 
     Parameters
     ----------
     data : Any
-        Original input, before conversion to an array.
-    arr : np.ndarray
-        Array form of `data`.
+        Data input. Must be convertible to a ndarray.
     rgb : bool | None, optional, default=None
         Explicit override. `True` requires `arr` to be (M, N, 3|4) and
         raises otherwise. `False` never treats `arr` as RGB(A). `None`
@@ -424,18 +418,22 @@ def _is_rgb(
     and value range that Matplotlib accepts as an image: `uint8`, or
     float in [0, 1]. Anything else is treated as a cube.
     """
+    if rgb is False:
+        return False
+    if rgb is None and isinstance(data, DataCube | SpectralCube | u.Quantity):
+        return False
+
+    arr = np.asarray(data)
     shape_ok = arr.ndim == 3 and arr.shape[-1] in (3, 4)
 
-    if rgb is not None:
-        if rgb and not shape_ok:
+    if rgb:
+        if not shape_ok:
             raise ValueError(
                 f'rgb=True requires shape (M, N, 3|4), got {arr.shape}.'
             )
-        return rgb
+        return True
 
     if not shape_ok:
-        return False
-    if isinstance(data, DataCube | SpectralCube | u.Quantity):
         return False
     if arr.dtype == np.uint8:
         return True
