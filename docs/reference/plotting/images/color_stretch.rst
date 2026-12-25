@@ -56,9 +56,6 @@ Custom stretch:
 Scale Parameter
 ^^^^^^^^^^^^^^^
 
-Scale Parameter
-^^^^^^^^^^^^^^^
-
 The ``scale`` argument must be finite and greater than zero. When ``scale`` is ``None``,
 the Astropy default is used: ``a=1000`` for ``'log'``, ``a=0.1`` for ``'asinh'``, and ``a=1/3`` for ``'sinh'``.
 The ``'power'`` stretch is the exception, as it has no default and requires ``scale``
