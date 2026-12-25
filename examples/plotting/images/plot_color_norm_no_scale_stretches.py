@@ -9,8 +9,6 @@ with fits.open(example_fits()) as hdul:
     data = hdul[0].data
 
 plt.style.use(['full', 'cm'])
-va.config.fontsizes.reset() # increase global fontsize
-va.config.cmap = 'turbo'
 fig, ax = va.subplots(2, 2, figsize=(8,6))
 
 stretches = ('linear', 'sqrt', 'squared', 'histeq')
@@ -19,7 +17,7 @@ intervals = (98, (10,99.4), (0,98.6), 'zscale')
 for a, stretch, interval in zip(ax.ravel(), stretches, intervals):
 
     norm = va.color_norm(data, stretch, interval=interval)
-    im = a.imshow(data, norm=norm, origin='lower')
+    im = a.imshow(data, norm=norm, origin='lower', cmap='plasma')
 
     a.set_title(f"stretch='{stretch}'")
     a.axis('off')
