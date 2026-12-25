@@ -63,6 +63,24 @@ to be supplied as the exponent. ``scale`` is not accepted for ``'linear'``, ``'s
 ``'squared'``, or ``'histeq'``, nor when ``stretch`` is a ``BaseStretch`` instance.
 
 
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - ``stretch``
+     - ``scale``
+   * - :class:`'linear' <astropy.visualization.LinearStretch>`, :class:`'sqrt' <astropy.visualization.SqrtStretch>`, :class:`'squared' <astropy.visualization.SquaredStretch>`
+     - Not accepted.
+   * - :class:`'log' <astropy.visualization.LogStretch>`, :class:`'asinh' <astropy.visualization.AsinhStretch>`, :class:`'sinh' <astropy.visualization.SinhStretch>`
+     - Astropy parameter ``a``.
+   * - :class:`'power' <astropy.visualization.PowerStretch>`
+     - Exponent.
+   * - :class:`'histeq' <astropy.visualization.HistEqStretch>`
+     - Not accepted. The mapping is derived from ``data``.
+   * - :class:`~astropy.visualization.BaseStretch` instance
+     - Not accepted. The instance is used unchanged.
+
+
 .. code-block:: python
 
     >>> # Astropy default scaling a
