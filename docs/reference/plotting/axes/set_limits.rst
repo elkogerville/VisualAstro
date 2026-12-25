@@ -6,7 +6,7 @@ set_limits
 .. autofunction:: set_limits
 
 
-Examples
+Overview
 --------
 
 Window Clipping

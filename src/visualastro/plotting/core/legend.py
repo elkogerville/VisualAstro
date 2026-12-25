@@ -305,7 +305,9 @@ def _resolve_vertical_loc(legend_kwargs: dict) -> None:
     legend_kwargs['loc'] = f'{_MPL_VERTICAL[y]} {x}'
 
 
-def _expand_labels(label, n):
+def _expand_labels(
+    label: str | Sequence[str] | None, n: int
+) -> list[str] | list[str | None] | list[None]:
     """
     Expand a legend label input to one label per plotted segment.
 
@@ -321,7 +323,7 @@ def _expand_labels(label, n):
 
     Returns
     -------
-    list of str | None
+    list[str] | list[str | None] | list[None]
         List of length `n`.
     """
     if label is None:

@@ -386,3 +386,59 @@ def thorlabs_logo(
         frameon=False
     )
     ax.add_artist(ab)
+
+
+def _is_rgb(data: Any, rgb: bool | None = None) -> bool:
+    """
+    Decide whether `data` is an RGB(A) image rather than a cube.
+
+    Parameters
+    ----------
+    data : Any
+        Data input. Must be convertible to a ndarray.
+    rgb : bool | None, optional, default=None
+        Explicit override. `True` requires `arr` to be (M, N, 3|4) and
+        raises otherwise. `False` never treats `arr` as RGB(A). `None`
+        auto-detects, see Notes.
+
+    Returns
+    -------
+    bool
+        `True` if `arr` is to be plotted as an RGB(A) image.
+
+    Raises
+    ------
+    ValueError
+        If `rgb=True` but `arr` does not have shape (M, N, 3|4).
+
+    Notes
+    -----
+    Auto-detection is conservative: it returns `True` only for a bare
+    array (no units, no cube type) with shape (M, N, 3|4) and a dtype
+    and value range that Matplotlib accepts as an image: `uint8`, or
+    float in [0, 1]. Anything else is treated as a cube.
+    """
+    if rgb is False:
+        return False
+    if rgb is None and isinstance(data, DataCube | SpectralCube | u.Quantity):
+        return False
+
+    arr = np.asarray(data)
+    shape_ok = arr.ndim == 3 and arr.shape[-1] in (3, 4)
+
+    if rgb:
+        if not shape_ok:
+            raise ValueError(
+                f'rgb=True requires shape (M, N, 3|4), got {arr.shape}.'
+            )
+        return True
+
+    if not shape_ok:
+        return False
+    if arr.dtype == np.uint8:
+        return True
+    if np.issubdtype(arr.dtype, np.floating):
+        if np.isnan(arr).all():
+            return False
+        return bool(np.nanmin(arr) >= 0 and np.nanmax(arr) <= 1)
+    return False

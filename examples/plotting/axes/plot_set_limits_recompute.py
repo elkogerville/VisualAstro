@@ -19,16 +19,17 @@ y = (
 )
 spectrum = Spectrum(flux=y*u.erg*u.cm**-2*u.s**-1, spectral_axis=x * u.AA)
 
-plt.style.use('concrete')
+plt.style.use(['full', 'concrete'])
 va.config.show_type_label = False
 fig, ax = va.subplots(1, 2, figsize=(12,5))
 
 va.plot_spectrum(
     spectrum, ax=ax[0],
     color='abyssal',
-    title='recompute_other_axis=False'
+    title='Default Matplotlib Autoscale'
 )
 va.set_limits(ax=ax[0], xlim=(4625, 4640.34), recompute_other_axis=False)
+va.grid(ax=ax[0], color='k', ls=':', alpha=0.6)
 
 va.plot_spectrum(
     spectrum, ax=ax[1],
@@ -36,5 +37,6 @@ va.plot_spectrum(
     title='recompute_other_axis=True'
 )
 va.set_limits(ax=ax[1], xlim=(4625, 4640.34), recompute_other_axis=True)
+va.grid(ax=ax[1], color='k', ls=':', alpha=0.6)
 
 plt.show()

@@ -6,7 +6,7 @@ spectral_region
 .. autofunction:: spectral_region
 
 
-Examples
+Overview
 --------
 
 Create a :class:`~specutils.SpectralRegion` from several input forms.

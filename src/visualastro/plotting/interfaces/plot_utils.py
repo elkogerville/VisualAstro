@@ -240,9 +240,6 @@ def _apply_plot_utils(
         interactive ellipses.
     ref_unit : astropy.units.UnitBase | astropy.units.StructuredUnit | None, optional, default=None
         Reference unit for the colorbar label.
-    label : sequence | None
-        Plot label. The legend is drawn only if this key is not None,
-        and `params.legend['legend']` is truthy.
     rasterized : bool, optional
         Forwarded to `add_colorbar`. Popped from `kwargs`.
     rotation_step : int | float, optional, default=5
@@ -254,10 +251,6 @@ def _apply_plot_utils(
     """
     # PRE SETTING AXIS LIMITS
     # -----------------------
-    if 'label' in kwargs and params.legend.pop('legend', None):
-        if kwargs['label'] is not None:
-            legend(ax=ax, **params.legend)
-
     plot_ellipses(params.ellipses.pop('ellipses', None), ax)
     plot_points(
         params.points.pop('points', None),
@@ -266,7 +259,6 @@ def _apply_plot_utils(
         **params.points
     )
 
-
     set_limits(
         ax=ax,
         **params.limits
@@ -274,6 +266,13 @@ def _apply_plot_utils(
 
     # POST SETTING AXIS LIMITS
     # ------------------------
+    axvlines(params.vlines.pop('vlines', None), ax=ax, **params.vlines)
+    axhlines(params.hlines.pop('hlines', None), ax=ax, **params.hlines)
+
+    handles, labels = ax.get_legend_handles_labels()
+    if handles and params.legend.pop('legend', None) is not None:
+        legend(ax=ax, **params.legend)
+
     ax.tick_params(
         labelsize=params.tick.pop('fontsize'),
         **params.tick
@@ -317,9 +316,6 @@ def _apply_plot_utils(
     if params.colorbar.pop('colorbar', None):
         if img is not None and _has_color_mapping(img):
             cparams = params.colorbar
-            cbar_unit = unit_2_string(
-                ref_unit, fmt=config.unit_label_format
-            )
             cb = cparams.pop('label', None)
             if isinstance(cb, str):
                 clabel = cb
@@ -334,9 +330,6 @@ def _apply_plot_utils(
                 rasterized=kwargs.pop('rasterized', _UNSET),
                 **cparams
             )
-
-    axvlines(params.vlines.pop('vlines', None), ax=ax, **params.vlines)
-    axhlines(params.hlines.pop('hlines', None), ax=ax, **params.hlines)
 
     if params.ellipses.pop('plot_ellipse', None) and img is not None:
         geometry = _default_ellipse_geometry(img)

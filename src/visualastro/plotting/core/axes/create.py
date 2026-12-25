@@ -292,7 +292,7 @@ def get_wcsax(
         WCS used if a `WCSAxes` must be created. See ``get_wcs_celestial``
         for accepted types. Ignored if an existing `WCSAxes` is returned.
     **fig_kw
-        Forwarded to ``wcsax`` if a new figure is created.
+        Forwarded to ``get_wcsax`` if a new figure is created.
 
     Returns
     -------
@@ -320,6 +320,39 @@ def get_wcsax(
         return _add_wcsax(fig, wcs=wcs)
 
     return _resolve_ax(ax, WCSAxes, create)
+
+
+def get_ax_or_wcsax(
+    ax: maxes.Axes | WCSAxes | None = None,
+    wcs: WCS | Header | None = None,
+    **fig_kw,
+) -> maxes.Axes | WCSAxes:
+    """
+    Resolve the target `Axes` or `WCSAxes`.
+
+    Uses pyplot global state; not thread-safe.
+    Useful for plotting functions that can accept
+    either an `Axes` or a `WCSAxes` instance.
+
+    Parameters
+    ----------
+    ax : Axes | WCSAxes | None, optional, default=None
+        If an `Axes` or `WCSAxes`, returned unchanged. If None, the current pyplot
+        `Axes` or `WCSAxes` is returned, or one is created.
+    wcs : astropy.wcs.WCS | astropy.io.fits.Header | None, optional, default=None
+        WCS used if a `WCSAxes` must be created. See ``get_wcs_celestial``
+        for accepted types. Ignored if an existing `WCSAxes` is returned.
+    **fig_kw
+        Forwarded to ``get_ax`` or ``get_wcsax`` if a new figure is created.
+
+    Returns
+    -------
+    Axes | WCSAxes
+        Target axes.
+    """
+    if wcs is not None:
+        return get_wcsax(ax=ax, wcs=wcs, **fig_kw)
+    return get_ax(ax=ax, **fig_kw)
 
 
 def _add_wcsax(fig: Figure, *args, wcs: WCS | Header, **kwargs) -> WCSAxes:

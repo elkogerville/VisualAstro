@@ -31,4 +31,7 @@ va.scatter(-10000, 0, ax=ax[2], s=0.1, title="center='median'", label='Outlier')
 va.set_title("limits=10, center='median'", ax=ax[2])
 va.set_limits(limits=10, ax=ax[2], center='median')
 
+for a in ax:
+    va.grid(ax=a, color='k', ls=':', alpha=0.5)
+
 plt.show()

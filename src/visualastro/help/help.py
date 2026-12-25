@@ -7,7 +7,6 @@ Description:
 """
 
 import inspect
-from collections.abc import Sequence
 from importlib.resources import files
 from pathlib import Path
 from typing import Literal
@@ -17,7 +16,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import colormaps, font_manager
 from matplotlib import colors as mcolors
-from matplotlib.typing import ColorType
 
 from visualastro.analysis.ic import blob
 from visualastro.core.configuration import _UNSET, _resolve_default, _Unset, config
@@ -30,10 +28,7 @@ from visualastro.plotting.ax import ax as _ax
 from visualastro.plotting.base.plots import plot
 from visualastro.plotting.core.colormaps import get_cmap, plot_cmap_lightness
 from visualastro.plotting.core.colors import (
-    VISUALASTRO_NAMED_COLORS,
     get_colors,
-    plot_colors,
-    plot_colortable,
 )
 from visualastro.plotting.core.legend import legend
 from visualastro.plotting.core.style import _style_context, reset_rcParams
@@ -41,181 +36,6 @@ from visualastro.utils.text_utils import check_font
 
 
 class help:
-    @staticmethod
-    def color(
-        color: ColorType | int | Sequence[ColorType] | None = None,
-        cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly', 'all'] | None = None,
-        severity: int = 100,
-        show_color_name: bool = True,
-        width: float | int | None = 8
-    ) -> None:
-        """
-        Display VisualAstro color colorsets with optional colorblindness simulation.
-
-        Parameters
-        ----------
-        color : str | ColorType | int | Sequence[ColorType] | None, optional, default=None
-            Name of a specific VisualAstro colorset to display. If `None`,
-            all VisualAstro colorsets are shown.
-        cvd_type : {'deuteranomaly', 'protanomaly', 'tritanomaly', 'all'} | None, optional, default=None
-            Type of colorblindness to simulate after `transform`. Can be
-            shorthanded to `'d'`, `'p'`, `'t'`. If `'all'`, simulates all
-            cvd types. If `None`, no colorblindness simulation is applied.
-        severity : int
-            Severity level (0-100). 100 = complete colorblindness.
-        show_color_name : bool, optional, default=True
-            If `True`, also plots the colorset name. Only applicable to VisualAstro
-            colorsets (as opposed to a sequence of colors).
-        width: float | int | None, optional, default=8
-            Width of the colorset plot.
-
-        Examples
-        --------
-        Display all default VisualAstro color colorsets:
-        >>> va.help.colors()
-
-        Display the 'astro' colorset as perceived by protanomaly:
-        >>> va.help.colors('astro', cvd_type='protanomaly')
-
-        Display the 'astro' colorset with all colorblindness simulations:
-        >>> va.help.colors('astro', cvd_type='all')
-        """
-        plot_colors(
-            color=color,
-            cvd_type=cvd_type,
-            severity=severity,
-            show_color_name=show_color_name,
-            width=width
-        )
-
-
-    @staticmethod
-    def named_colors(
-        ncols: int = 4,
-        sort_colors: bool = True,
-        cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100
-    ) -> None:
-        """Plot all VisualAstro and Matplotlib named colors together."""
-        plot_colortable(
-            colors='named_colors',
-            ncols=ncols,
-            sort_colors=sort_colors,
-            cvd_type=cvd_type,
-            severity=severity
-        )
-
-    @staticmethod
-    def mpl_colors(
-        ncols: int = 4,
-        sort_colors: bool = True,
-        cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100
-    ) -> None:
-        """Plot Matplotlib named colors."""
-        plot_colortable(
-            colors='mpl_colors',
-            ncols=ncols,
-            sort_colors=sort_colors,
-            cvd_type=cvd_type,
-            severity=severity
-        )
-
-    matplotlib_colors = mpl_colors
-
-    @staticmethod
-    def va_colors(
-        ncols: int = 4,
-        sort_colors: bool = True,
-        cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100
-    ) -> None:
-        """Plot VisualAstro named colors."""
-        plot_colortable(
-            colors=VISUALASTRO_NAMED_COLORS,
-            ncols=ncols,
-            sort_colors=sort_colors,
-            cvd_type=cvd_type,
-            severity=severity
-        )
-
-    @staticmethod
-    def xkcd_colors(
-        ncols: int = 4,
-        sort_colors: bool = True,
-        cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100
-    ) -> None:
-        """Plot xkcd named colors."""
-        msg = (
-            "All colors displayed here are recognizable by VisualAstro and "
-            "Matplotlib under 'xkcd:color name'.\n\n"
-            "Unless there is a color with the same name, VisualAstro will "
-            "also recognize the colors if the \n'xkcd:' prefix is dropped. "
-            "Colors are shown here with 'xkcd:' dropped "
-            "whenever possible.\n\n"
-            "Matplotlib does not recognize the colors if 'xkcd:' is dropped."
-        )
-        print(msg)
-        plot_colortable(
-            colors='xkcd',
-            ncols=ncols,
-            sort_colors=sort_colors,
-            cvd_type=cvd_type,
-            severity=severity
-        )
-
-    @staticmethod
-    def base_colors(
-        ncols: int = 4,
-        sort_colors: bool = True,
-        cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100
-    ) -> None:
-        """Plot Matplotlib base named colors."""
-        plot_colortable(
-            colors='base',
-            ncols=ncols,
-            sort_colors=sort_colors,
-            cvd_type=cvd_type,
-            severity=severity
-        )
-
-    @staticmethod
-    def tableau_colors(
-        ncols: int = 4,
-        sort_colors: bool = True,
-        cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100
-    ) -> None:
-        """Plot Matplotlib tableau colors."""
-        plot_colortable(
-            colors='tableau',
-            ncols=ncols,
-            sort_colors=sort_colors,
-            cvd_type=cvd_type,
-            severity=severity
-        )
-
-    @staticmethod
-    def all_colors(
-        ncols: int = 4,
-        sort_colors: bool = True,
-        cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] | None = None,
-        severity: int = 100
-    ) -> None:
-        """
-        Plot all named colors recognized by VisualAstro. Includes all named colors from
-        Matplotlib (including base and tableau colors), xkcd, and VisualAstro.
-        """
-        plot_colortable(
-            colors='all',
-            ncols=ncols,
-            sort_colors=sort_colors,
-            cvd_type=cvd_type,
-            severity=severity
-        )
-
 
     @staticmethod
     def cmap(

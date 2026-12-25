@@ -26,7 +26,12 @@ from numpy.typing import ArrayLike, NDArray
 
 from visualastro.core.configuration import _UNSET, _Unset, config
 from visualastro.core.data import get_value, to_list
-from visualastro.core.kwargs import _kwarg, _param, _pop_kwargs, _resolve_kwargs
+from visualastro.core.kwargs import (
+    _kwarg,
+    _param,
+    _pop_kwargs,
+    _resolve_kwargs,
+)
 from visualastro.core.sequences import _cycle, match_length
 from visualastro.core.stats import normalize as _normalize
 from visualastro.core.units import _get_xyplot_units, ensure_common_unit
@@ -441,7 +446,7 @@ def hist(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('bins', bins, config.bins),
             _param('histtype', histtype, config.histtype),
             _param('normalize', normalize, config.normalize_hist),
@@ -451,7 +456,7 @@ def hist(
             _param('xlog', xlog, config.axes.xlog_hist),
             _param('ylog', ylog, config.axes.ylog_hist),
         ],
-        [
+        additional_kwargs=[
             _kwarg('figsize', config.figsize),
             _kwarg('rasterized', config.rasterized),
         ]
@@ -664,13 +669,17 @@ def plot(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
+            _param('color', color, config.color),
+            _param('markeredgecolor', markeredgecolor, config.edgecolor),
+            _param('markerfacecolor', markerfacecolor, config.facecolor),
             _param('normalize', normalize, config.normalize_data),
             _param('label', label, None),
             _param('zorder', zorder, config.zorder.plot_data),
         ],
-        [
+        additional_kwargs=[
             _kwarg('figsize', config.figsize),
+            _kwarg('xy_indices', config.xy_indices),
             _kwarg('rasterized', config.rasterized),
         ]
     )
@@ -883,13 +892,17 @@ def step(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
+            _param('color', color, config.color),
+            _param('markeredgecolor', markeredgecolor, config.edgecolor),
+            _param('markerfacecolor', markerfacecolor, config.facecolor),
             _param('normalize', normalize, config.normalize_data),
             _param('label', label, None),
             _param('zorder', zorder, config.zorder.plot_data),
         ],
-        [
+        additional_kwargs=[
             _kwarg('figsize', config.figsize),
+            _kwarg('xy_indices', config.xy_indices),
             _kwarg('rasterized', config.rasterized),
         ]
     )
@@ -1075,13 +1088,17 @@ def scatter(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
+            _param('c', c, config.color),
+            _param('edgecolor', edgecolor, config.edgecolor),
+            _param('facecolor', facecolor, config.facecolor),
             _param('normalize', normalize, config.normalize_data),
             _param('label', label, None),
             _param('zorder', zorder, config.zorder.plot_data),
         ],
-        [
+        additional_kwargs=[
             _kwarg('figsize', config.figsize),
+            _kwarg('xy_indices', config.xy_indices),
             _kwarg('rasterized', config.rasterized),
         ]
     )
@@ -1231,7 +1248,7 @@ def scatter_polyfit(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('linecolor', linecolor, _UNSET),
             _param('linestyle', linestyle, config.linestyle),
             _param('linewidth', linewidth, config.linewidth),
@@ -1435,7 +1452,7 @@ def scatter3D(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('elev', elev, config.elev),
             _param('azim', azim, config.azim),
             _param('roll', roll, config.roll),
@@ -1448,7 +1465,7 @@ def scatter3D(
             _param('array_order', array_order, config.array_order),
             _param('index_spec', index_spec, config.index_specification_3D),
         ],
-        [
+        additional_kwargs=[
             _kwarg('autoscale', config.axes.autoscale3d),
             _kwarg('label', None),
             _kwarg('c', None),
@@ -1748,7 +1765,7 @@ def scatter_project(
     """
     params = _resolve_kwargs(
         kwargs,
-        [
+        params=[
             _param('color', color, config.color),
             _param('marker', marker, config.marker),
             _param('s', size, config.markersize),
@@ -1758,7 +1775,7 @@ def scatter_project(
             _param('array_order', array_order, config.array_order),
             _param('index_spec', index_spec, config.index_specification_3D),
         ],
-        [
+        additional_kwargs=[
             _kwarg('autoscale', config.axes.autoscale),
             _kwarg('label', None),
             _kwarg('c', None),

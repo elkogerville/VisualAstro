@@ -37,7 +37,7 @@ __all__ = [
 def simulate_colorblindness(
     colors: ColorType | list[ColorType] | list[str | RGBTuple | RGBATuple],
     cvd_type: Literal['deuteranomaly', 'protanomaly', 'tritanomaly'] = 'deuteranomaly',
-    severity: int = 100,
+    severity: float = 100.0,
     fmt: Literal['hex', 'rgb', 'rgba'] = 'hex'
 ) -> list[str | RGBTuple | RGBATuple]:
     """
@@ -49,7 +49,7 @@ def simulate_colorblindness(
         Color or list of colors recognized by Matplotlib.
     cvd_type : {'deuteranomaly', 'protanomaly', 'tritanomaly'}, optional, default='deuteranomaly'
         Type of colorblindness to simulate. Can be shorthanded to {'d', 'p', 't'}.
-    severity : int, optional, default=100
+    severity : float, optional, default=100.0
         Severity level (0-100). 100 = complete colorblindness.
     fmt : {'hex', 'rgb', 'rgba'}, optional, default='hex'
         Output color format.
@@ -60,7 +60,7 @@ def simulate_colorblindness(
         List of ColorType as perceived by colorblind vision.
     """
     _require_dependency('colorspacious')
-    if not 0 <= severity <= 100:
+    if not 0.0 <= severity <= 100.0:
         raise ValueError(
             'severity must be >= 0 and <= 100!'
         )

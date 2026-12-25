@@ -53,11 +53,17 @@ Images
    :nosignatures:
 
    color_image
+   color_interval
+   color_stretch
+   color_norm
 
 .. toctree::
    :hidden:
 
-   plotting/science/color_image
+   plotting/images/color_image
+   plotting/images/color_interval
+   plotting/images/color_stretch
+   plotting/images/color_norm
 
 
 .. _plotting-spectra:

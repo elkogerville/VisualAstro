@@ -19,7 +19,7 @@ from visualastro.analysis.spectra import (
 from visualastro.analysis.spectra.utils import _get_spectral_axis
 from visualastro.core.configuration import _UNSET, _resolve_default, _Unset, config
 from visualastro.core.units import (
-    convert_quantity,
+    _convert_quantity,
     unit_2_string,
 )
 from visualastro.datamodels.datacube import DataCube
@@ -121,7 +121,7 @@ def spectral_axis_label(
 
     # compute spectral axis value of slice for label
     ref_unit = spectral_axis.unit if ref_unit is None else ref_unit
-    spectral_axis = convert_quantity(spectral_axis, ref_unit, equivalencies=u.spectral())
+    spectral_axis = _convert_quantity(spectral_axis, ref_unit, equivalencies=u.spectral())
     spectral_unit = spectral_axis.unit
     if spectral_unit is None:
         raise ValueError(

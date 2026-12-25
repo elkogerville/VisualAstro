@@ -340,7 +340,7 @@ def imshow(
             _param('origin', origin, config.origin),
             _param('cmap', cmap, config.cmap),
             _param('aspect', aspect, config.aspect),
-            _param('mask_non_pos', mask_non_pos, config.mask_non_positive),
+            _param('clip', clip, False),
         ],
         additional_kwargs=[
             _kwarg('unit_fmt', config.unit_label_format),
