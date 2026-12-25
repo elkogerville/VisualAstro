@@ -677,8 +677,9 @@ def plot(
             _param('label', label, None),
             _param('zorder', zorder, config.zorder.plot_data),
         ],
-        [
+        additional_kwargs=[
             _kwarg('figsize', config.figsize),
+            _kwarg('xy_indices', config.xy_indices),
             _kwarg('rasterized', config.rasterized),
         ]
     )
@@ -899,8 +900,9 @@ def step(
             _param('label', label, None),
             _param('zorder', zorder, config.zorder.plot_data),
         ],
-        [
+        additional_kwargs=[
             _kwarg('figsize', config.figsize),
+            _kwarg('xy_indices', config.xy_indices),
             _kwarg('rasterized', config.rasterized),
         ]
     )
@@ -1094,8 +1096,9 @@ def scatter(
             _param('label', label, None),
             _param('zorder', zorder, config.zorder.plot_data),
         ],
-        [
+        additional_kwargs=[
             _kwarg('figsize', config.figsize),
+            _kwarg('xy_indices', config.xy_indices),
             _kwarg('rasterized', config.rasterized),
         ]
     )
