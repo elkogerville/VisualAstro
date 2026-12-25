@@ -27,6 +27,7 @@ from visualastro.core.data import as_list, to_list
 from visualastro.core.io import savefig as _savefig
 from visualastro.core.kwargs import _param, _resolve_kwargs
 from visualastro.optional_dependencies._colorspacious import deltaE as cs_deltaE
+from visualastro.optional_dependencies.register import _require_dependency
 from visualastro.plotting.core.colors.colors import get_colors
 from visualastro.plotting.core.colors.definitions import (
     COLORSET_NAMES,
@@ -245,7 +246,8 @@ def plot_color_deltaE(
     cvd_type: Literal['all', 'deuteranomaly', 'protanomaly', 'tritanomaly'] | None = 'all',
     normalize: bool = False,
     wspace: float = 0.4,
-    hspace: float = 0.0
+    hspace: float = 0.0,
+    figsize: tuple[float, float] = (10,10),
 ):
     """
     Plot pairwise CAM/CIE color-difference (deltaE) matrices for a colorset,
@@ -292,12 +294,15 @@ def plot_color_deltaE(
     hspace : float, optional, default=0.0
         Vertical spacing between subplots, passed to `gridspec`. Only used
         when `cvd_type='all'`.
+    figsize : tuple[float, float], optional, default=(10,10)
+        Figure size.
 
     Returns
     -------
     imgs : list[matplotlib.image.AxesImage]
         Image artists, one per plotted matrix.
     """
+    _require_dependency('colorspacious')
     from visualastro.plotting.core.axes import gridspec
     from visualastro.plotting.science.wcs_plots import imshow
 
@@ -307,7 +312,7 @@ def plot_color_deltaE(
 
     if ax is None:
         if cvd_type == 'all':
-            fig, axs = gridspec(2, 2, figsize=(10,10), hspace=hspace, wspace=wspace)
+            fig, axs = gridspec(2, 2, figsize=figsize, hspace=hspace, wspace=wspace)
         else:
             fig, axs = plt.subplots(figsize=config.figsize)
             axs = to_list(axs)

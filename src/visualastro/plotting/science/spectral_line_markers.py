@@ -347,7 +347,7 @@ def spectral_elbow_markers(
     **kwargs,
 ) -> tuple[list[LineCollection], list[Annotation]]:
     """
-    Plot one elbow marker per spectral line, with the label displaced in x.
+    Plot one elbow marker per spectral line.
 
     Each marker is a path from the tip at ``y`` vertically to
     ``y + elbow_frac * h``, horizontally by ``label_shift``, then vertically
