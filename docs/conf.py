@@ -77,7 +77,7 @@ html_theme_options = {
     'logo': {
         "image_light": "_static/visualastro_logo_light.svg",
         "image_dark": "_static/visualastro_logo_dark.svg",
-        'text': f'VisualAstro {version}'
+        'text': 'VisualAstro'
     },
     'secondary_sidebar_items': ['page-toc'],
     'show_toc_level': 2,
