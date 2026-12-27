@@ -21,7 +21,8 @@ axs = axs.ravel()
 for ax, size, label in zip(axs, sizes, labels):
     cutout = va.cutout_2d(data, size=size, wcs=header)
     ax.reset_wcs(cutout.wcs)
-    va.imshow(cutout.data, ax=ax, cbar=False, cmap='plasma')
+    norm = va.color_norm(cutout.data, stretch='asinh', interval=99.4)
+    ax.imshow(cutout.data, cmap='plasma', norm=norm)
     va.set_title(f'size: {label}', ax=ax)
 
 plt.show()
