@@ -391,7 +391,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         )
         plt.show()
 
-    def plot_color_deltaE(
+    def plot_deltaE(
         self,
         colorset: ColorType | int | Sequence[ColorType],
         ax: Axes | None = None,
