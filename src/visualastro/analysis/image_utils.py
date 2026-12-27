@@ -9,11 +9,14 @@ Description:
 from __future__ import annotations
 
 import glob
+from numbers import Real
 import warnings
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Literal
 
+from astropy.coordinates import SkyCoord
+from astropy.nddata import Cutout2D
 import astropy.units as u
 import matplotlib.pyplot as plt
 import numpy as np
@@ -23,6 +26,7 @@ from astropy.units import Quantity
 from astropy.wcs import WCS
 from numpy.typing import DTypeLike, NDArray
 from scipy.ndimage import convolve
+from spectral_cube.lower_dimensional_structures import Projection, Slice
 
 from visualastro.core.array_types import _is_iterable
 from visualastro.core.configuration import (
@@ -51,9 +55,10 @@ from visualastro.optional_dependencies.register import (
     _offer_dependency,
     _require_dependency,
 )
-from visualastro.utils.wcs_utils import _reproject_wcs
+from visualastro.utils.wcs_utils import _reproject_wcs, get_wcs_celestial
 
 __all__ = [
+    'cutout_2d',
     'get_hdu',
     'get_hdu_from_hdu_list',
     'load_data_cube',
@@ -117,7 +122,7 @@ def get_hdu_from_hdu_list(
 ) -> ImageHDU | PrimaryHDU:
     """
     Get an HDU object from an `~astropy.io.fits.HDUList` object.
-    
+
     JWST data products store the image in the second HDU,
     with the primary HDU containing metadata about the observation.
     This function will concatenate the header of the primary HDU
@@ -537,6 +542,113 @@ def load_spectral_cube(
             hdr = hdul[hdu].header # type: ignore
 
     return DataCube(spectral_cube, header=hdr, error=error_array)
+
+
+def cutout_2d(
+    data: NDArray | Quantity | Projection | Slice,
+    size: int | float | Quantity | tuple[int | float | Quantity, int | float | Quantity],
+    position: tuple[float, float] | tuple[Quantity, Quantity] | SkyCoord | None = None,
+    wcs: WCS | None = None,
+    mode: Literal['trim', 'partial', 'strict'] = 'trim',
+    frame: str = 'icrs',
+    fill_value: float = np.nan,
+    copy: bool = True,
+) -> Cutout2D:
+    """
+    Crop a 2D image using pixel or sky coordinates.
+
+    Parameters
+    ----------
+    data : ArrayLike | Quantity
+        The 2D image to crop.
+    size : int | float | Quantity | tuple
+        Cutout size. A scalar gives a square centered around position;
+        a tuple is (ny, nx), i.e. (height, width). Unitless values and
+        `u.pix` are pixels; angular units are sky size. Examples:
+
+        - int | float : `7`
+        - Quantity (pixel) : `7*u.pix`
+        - Quantity (angular) : `6*u.arcsec`
+        - Quantity array : `(6, 4)*u.arcsec`
+        - tuple of int | float : `(7, 8)`
+        - tuple of Quantity : `(6*u.arcsec, 4*u.arcsec)`
+        - mixed tuple : `(7, 4*u.arcsec)`
+
+    position : tuple | Quantity tuple | SkyCoord, optional, default=None
+        The center of the cutout region. Accepted formats are:
+
+        - `(x, y)` : pixel coordinates (integers or floats)
+        - `(ra, dec)` : sky coordinates as `~astropy.units.Quantity` in angular units
+        - :class:`~astropy.coordinates.SkyCoord` : directly specify a coordinate object
+        - If ``None``, defaults to the center of the image.
+
+    wcs : astropy.wcs.WCS | None, optional, default=None
+        WCS corresponding to `data`. If is ``None`` and ``data`` has an attribute
+        ``.wcs``, it will be used automatically.
+    mode : {'trim', 'partial', 'strict'}, optional, default='trim'
+        Defines how the function handles edges that fall outside the image:
+
+        - 'trim': Trim the cutout to fit within the image bounds.
+        - 'partial': Include all pixels that overlap the image, padded with NaNs.
+        - 'strict': Raise an error if any part of the cutout is outside the image.
+
+    frame : str, optional, default='icrs'
+        Coordinate frame for interpreting RA/Dec values when creating the `SkyCoord`.
+    fill_value : int | float, optional, default=np.nan
+        Value for off-image pixels. Only used if `mode='partial'`.
+        Must be compatible with the dtype of `data`.
+    copy : bool, optional, default=True
+        If ``False``, the cutout data will be a view into the original ``data``.
+
+    Returns
+    -------
+    Cutout2D
+        Cutout object with a copy of the cropped pixels. See the
+        `Cutout2D docs <https://docs.astropy.org/en/stable/api/astropy.nddata.Cutout2D.html>`_.
+
+    Raises
+    ------
+    ValueError
+        If there is no celestial WCS, `data` is not 2D, or overlap is invalid.
+    TypeError
+        If `position` is unsupported.
+    """
+    wcs = get_wcs_celestial(data if wcs is None else wcs)
+    if wcs is None:
+        raise ValueError (
+            'WCS is None. Provide a WCS or crop manually with slicing.'
+        )
+
+    data = (
+        np.asanyarray(getattr(data, 'data', data)
+        if not isinstance(data, np.ndarray) else data)
+    )
+    if data.ndim != 2:
+        raise ValueError(f'data must be 2D, got {data.ndim}D.')
+    if mode == 'partial' and data.dtype.kind in 'iub' and np.isnan(fill_value):
+        data = data.astype(float)
+
+    # default to center of image
+    if position is None:
+        ny, nx = data.shape
+        position = tuple([nx / 2, ny / 2])
+    elif not isinstance(position, SkyCoord):
+        if not isinstance(position, list | tuple | np.ndarray) or len(position) != 2:
+            raise TypeError('position must be a length-2 sequence or SkyCoord.')
+        if all(isinstance(p, Quantity) for p in position):
+            position = SkyCoord(ra=position[0], dec=position[1], frame=frame)
+        elif not all(isinstance(p, Real) for p in position):
+            raise TypeError('position elements must both be Real or Quantity.')
+
+    return Cutout2D(
+        data,
+        position=position,
+        size=size,
+        wcs=wcs,
+        mode=mode,
+        fill_value=fill_value,
+        copy=copy,
+    )
 
 
 # Cube Manipulation Functions
