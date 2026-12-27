@@ -138,11 +138,11 @@ def get_wcs_celestial(obj: Any) -> WCS | None:
     obj : object
         The input object from which to extract a celestial WCS. This can be:
 
-        * an astropy.wcs.WCS instance
-        * an astropy.io.fits.Header
-        * any object with a `.wcs` attribute
-        * any object with a `.data` attribute
-        * any nested combination of the above
+        - an astropy.wcs.WCS instance
+        - an astropy.io.fits.Header
+        - any object with a `.wcs` attribute
+        - any object with a `.data` attribute
+        - any nested combination of the above
 
     Returns
     -------
@@ -158,10 +158,9 @@ def get_wcs_celestial(obj: Any) -> WCS | None:
     a 2D WCS containing only (RA, Dec).
     """
     wcs = get_wcs(obj)
-    if wcs is not None:
-        return wcs.celestial
-
-    return None
+    if wcs is None or not wcs.has_celestial:
+        return None
+    return wcs.celestial
 
 
 def get_header_wcs(header: Header | Sequence[Header]) -> WCS | list[WCS] | None:
@@ -291,11 +290,7 @@ def crop2D(data, size, position=None, wcs=None, mode='trim', frame='icrs', origi
     the method will automatically attempt to correct for inverted RA/Dec axes.
 
     """
-    if isinstance(wcs, WCS):
-        wcs = wcs.celestial
-    elif hasattr(data, 'wcs'):
-        wcs = data.wcs.celestial
-
+    wcs = get_wcs_celestial(wcs)
     if wcs is None:
         raise ValueError (
             'WCS is None. Provide a WCS or crop manually with slicing.'
