@@ -14,6 +14,7 @@ from astropy.visualization import (
     LogStretch,
     MinMaxInterval,
     PercentileInterval,
+    PowerDistStretch,
     PowerStretch,
     SinhStretch,
     SqrtStretch,
@@ -36,7 +37,8 @@ IntervalType: TypeAlias = (
 )
 
 StretchName: TypeAlias = Literal[
-    'linear', 'sqrt', 'squared', 'log', 'asinh', 'sinh', 'power', 'histeq'
+    'linear', 'sqrt', 'squared', 'log', 'asinh',
+    'sinh', 'power', 'powerdist', 'histeq'
 ]
 
 StretchType: TypeAlias = StretchName | BaseStretch
@@ -57,6 +59,7 @@ _SCALED_STRETCHES: dict[str, type[BaseStretch]] = {
     'asinh': AsinhStretch,
     'sinh': SinhStretch,
     'power': PowerStretch,
+    'powerdist': PowerDistStretch,
 }
 _SUPPORTED_STRETCHES = [*_FIXED_STRETCHES, *_SCALED_STRETCHES, 'histeq']
 
@@ -223,12 +226,13 @@ def color_stretch(
     Parameters
     ----------
     stretch : StretchType
-        Stretch name, or a :class:`~astropy.visualization.BaseStretch`
-        instance (returned unchanged).
+        Which stretch to apply. Pass either its name or a ready-made
+        :class:`~astropy.visualization.BaseStretch` instance. The following
+        are the accepted stretch names, along with how ``scale`` applies to each:
 
         - ``'linear'``, ``'sqrt'``, ``'squared'``: no parameter.
-        - ``'log'``, ``'asinh'``, ``'sinh'``: ``scale`` is the Astropy parameter ``a``.
-        - ``'power'``: ``scale`` is the exponent.
+        - ``'log'``, ``'asinh'``, ``'sinh'``, ``'power'``, ``'powerdist'``:
+          ``scale`` is the Astropy parameter ``a``.
         - ``'histeq'``: histogram equalization, derived from ``data``.
 
     scale : float | np.floating | None, optional, default=None
@@ -325,13 +329,14 @@ def color_norm(
         Values that will be color-mapped (the image, or `c` for a
         scatter plot). Units are stripped. Masked values are treated
         as NaN.
-    stretch : StretchType | None
-        Stretch name, or a :class:`~astropy.visualization.BaseStretch`
-        instance (returned unchanged).
+    stretch : StretchType | None, optional, default=None
+        Which stretch to apply. Pass either its name or a ready-made
+        :class:`~astropy.visualization.BaseStretch` instance. The following
+        are the accepted stretch names, along with how ``scale`` applies to each:
 
         - ``'linear'``, ``'sqrt'``, ``'squared'``: no parameter.
-        - ``'log'``, ``'asinh'``, ``'sinh'``: ``scale`` is the Astropy parameter ``a``.
-        - ``'power'``: ``scale`` is the exponent.
+        - ``'log'``, ``'asinh'``, ``'sinh'``, ``'power'``, ``'powerdist'``:
+            ``scale`` is the Astropy parameter ``a``.
         - ``'histeq'``: histogram equalization, derived from ``data``.
 
         ``None`` uses a ``'linear'`` stretch.

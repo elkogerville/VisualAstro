@@ -187,6 +187,7 @@ from visualastro.plotting.science.spectral_line_markers import (
 from visualastro.plotting.science.wcs_plots import (
     color_image,
     imshow,
+    make_rgb,
     plot_spectral_cube,
 )
 from visualastro.utils.text_utils import (
