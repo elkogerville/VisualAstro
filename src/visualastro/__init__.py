@@ -170,6 +170,10 @@ from visualastro.plotting.core.utils import (
     plot_interactive_ellipse,
     plot_points,
 )
+from visualastro.plotting.science.rgb import (
+    color_image,
+    make_rgb,
+)
 from visualastro.plotting.science.spectra_plots import (
     extract_cube_pixel_spectra,
     extract_cube_spectrum,
@@ -185,9 +189,7 @@ from visualastro.plotting.science.spectral_line_markers import (
     spectral_vlines,
 )
 from visualastro.plotting.science.wcs_plots import (
-    color_image,
     imshow,
-    make_rgb,
     plot_spectral_cube,
 )
 from visualastro.utils.text_utils import (
