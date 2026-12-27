@@ -13,6 +13,7 @@ from visualastro.analysis.ic import blob
 from visualastro.analysis.image_utils import (
     compute_line,
     compute_sobel_filter,
+    cutout_2d,
     detect_edges,
     get_filter_wavelength,
     get_hdu,
@@ -101,6 +102,9 @@ from visualastro.plotting.core.axes import (
     ax3d_axis_style,
     ax3d_pane_color,
     figure,
+    get_ax,
+    get_ax3d,
+    get_wcsax,
     gridspec,
     inset_axes,
     set_limits,
@@ -201,7 +205,6 @@ from visualastro.utils.text_utils import (
     print_pretty_table,
 )
 from visualastro.utils.wcs_utils import (
-    crop2D,
     get_header_wcs,
     get_wcs,
     get_wcs_celestial,
