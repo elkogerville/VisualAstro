@@ -71,10 +71,8 @@ to be supplied as the exponent. ``scale`` is not accepted for ``'linear'``, ``'s
      - ``scale``
    * - :class:`'linear' <astropy.visualization.LinearStretch>`, :class:`'sqrt' <astropy.visualization.SqrtStretch>`, :class:`'squared' <astropy.visualization.SquaredStretch>`
      - Not accepted.
-   * - :class:`'log' <astropy.visualization.LogStretch>`, :class:`'asinh' <astropy.visualization.AsinhStretch>`, :class:`'sinh' <astropy.visualization.SinhStretch>`
+   * - :class:`'log' <astropy.visualization.LogStretch>`, :class:`'asinh' <astropy.visualization.AsinhStretch>`, :class:`'sinh' <astropy.visualization.SinhStretch>`, :class:`'power' <astropy.visualization.PowerStretch>`, :class:`'power' <astropy.visualization.PowerDistStretch>`
      - Astropy parameter ``a``.
-   * - :class:`'power' <astropy.visualization.PowerStretch>`
-     - Exponent.
    * - :class:`'histeq' <astropy.visualization.HistEqStretch>`
      - Not accepted. The mapping is derived from ``data``.
    * - :class:`~astropy.visualization.BaseStretch` instance
