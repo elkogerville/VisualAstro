@@ -12,12 +12,9 @@ import copy
 from collections.abc import Sequence
 from typing import Any, Literal, cast, overload
 
-import astropy.units as u
 import numpy as np
-from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.io.fits import Header
-from astropy.nddata import Cutout2D
 from astropy.units import Quantity, UnitBase
 from astropy.wcs import WCS
 from numpy.typing import NDArray

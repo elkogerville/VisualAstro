@@ -9,19 +9,19 @@ Description:
 from __future__ import annotations
 
 import glob
-from numbers import Real
 import warnings
 from collections.abc import Sequence
+from numbers import Real
 from pathlib import Path
 from typing import Literal
 
-from astropy.coordinates import SkyCoord
-from astropy.nddata import Cutout2D
 import astropy.units as u
 import matplotlib.pyplot as plt
 import numpy as np
+from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.io.fits import HDUList, Header, ImageHDU, PrimaryHDU
+from astropy.nddata import Cutout2D
 from astropy.units import Quantity
 from astropy.wcs import WCS
 from numpy.typing import DTypeLike, NDArray
