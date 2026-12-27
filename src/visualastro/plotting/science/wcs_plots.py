@@ -210,8 +210,8 @@ def imshow(
     origin: Literal['lower', 'upper'] | _Unset = _UNSET,
     cmap: Colormap | str | _Unset = _UNSET,
     aspect: Literal['auto', 'equal'] | float | None | _Unset = _UNSET,
-    mask_non_pos: bool | _Unset = _UNSET,
-    axis: int = 0,
+    wcs: WCS | Header | None = None,
+    clip: bool = False,
     **kwargs
 ) -> list[AxesImage]:
     """
