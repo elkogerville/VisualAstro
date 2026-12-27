@@ -10,6 +10,7 @@ from collections.abc import Callable, Sequence
 from typing import Literal
 
 import matplotlib as mpl
+from matplotlib.axes import Axes
 import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 from matplotlib.colors import Colormap
@@ -25,6 +26,7 @@ from visualastro.plotting.core.colors.definitions import (
     VISUALASTRO_NAMED_COLORS,
 )
 from visualastro.plotting.core.colors.plots import (
+    plot_color_deltaE,
     plot_colors,
     plot_colortable,
     preview_colorset,
@@ -317,6 +319,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
     def preview(
         self,
         colorset: int | ColorType | Sequence[ColorType],
+        ax: Axes | None = None,
         *,
         cmap: Colormap | _Unset = _UNSET,
         linestyle: LineStyleType = 'solid',
@@ -374,6 +377,7 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
         """
         preview_colorset(
             colors=colorset,
+            ax=ax,
             cmap=cmap,
             linestyle=linestyle,
             linewidth=linewidth,
@@ -386,6 +390,82 @@ class Colorsets(_ColorRegistry[list[ColorType]]):
             severity=severity,
         )
         plt.show()
+
+    def plot_color_deltaE(
+        self,
+        colorset: ColorType | int | Sequence[ColorType],
+        ax: Axes | None = None,
+        cmap: str | Colormap = 'viridis',
+        uniform_space: str = 'CIELab',
+        cvd_type: Literal['all', 'deuteranomaly', 'protanomaly', 'tritanomaly'] | None = 'all',
+        normalize: bool = False,
+        wspace: float = 0.4,
+        hspace: float = 0.0,
+        figsize: tuple[float, float] = (10,10),
+    ):
+        """
+        Plot pairwise CAM/CIE color-difference (deltaE) matrices for a colorset,
+        optionally alongside CVD-simulated deltaE ratios showing distinguishability
+        loss under color vision deficiency. The higher the value, the farther apart
+        two colors are from each other.
+
+        If `normalize=True`, the cvd ratios compare the color-differences as calculated
+        in each colorspace. The higher the value, the more consistent the two color
+        differences, i.e. a ratio of 1 means the pair's perceptual distance under CVD
+        equals the distance under normal vision (no distinguishability loss). Ratios
+        below 1 indicate a loss of distinguishability under the simulated CVD.
+
+        Parameters
+        ----------
+        colorset : ColorType | int | Sequence[ColorType]
+            Colors to compare, or colormap/count reference resolvable via `get_colors`.
+        ax : matplotlib.axes.Axes | None, optional, default=None
+            Target axes. Ignored if `None`; axes are created via `gridspec` (when
+            `cvd_type='all'`) or `plt.subplots` (otherwise). If `cvd_type='all'`,
+            `ax` should be an ArrayLike of 4 `Axes`, ie `list[Axes, Axes, Axes, Axes]`.
+        cmap : str | matplotlib.colors.Colormap, optional, default='viridis'
+            Colormap passed to `imshow` for the deltaE / ratio matrices.
+            It is recommended to use perceptually uniform sequential colormaps
+            such as `'viridis'`, `'cividis'`, `'plasma'`, `'inferno'`, or `'magma'`.
+        uniform_space : str, optional, default='CIELab'
+            Perceptual uniform color space passed to `colorspacious.deltaE`.
+        cvd_type : {'all', 'deuteranomaly', 'protanomaly', 'tritanomaly'} | None, optional, default='all'
+            CVD condition(s) to simulate. `'all'` plots normal deltaE plus all three
+            deficiencies in a 2x2 grid. A single condition plots normal deltaE
+            alongside that one condition. `None` plots only the normal deltaE matrix.
+        normalize : bool, optional, default=False
+            If `True`:
+
+            - Normal deltaE matrix is scaled by its own max value (relative distance).
+            - CVD matrices show the ratio CVD deltaE / normal deltaE (distinguishability
+              retention). A ratio of 1 means the color pair remains equally
+              distinguishable under CVD as under normal vision; lower values indicate
+              greater loss of distinguishability.
+
+        wspace : float, optional, default=0.4
+            Horizontal spacing between subplots, passed to `gridspec`. Only used
+            when `cvd_type='all'`.
+        hspace : float, optional, default=0.0
+            Vertical spacing between subplots, passed to `gridspec`. Only used
+            when `cvd_type='all'`.
+        figsize : tuple[float, float], optional, default=(10,10)
+            Figure size.
+
+        Returns
+        -------
+        imgs : list[matplotlib.image.AxesImage]
+            Image artists, one per plotted matrix.
+        """
+        plot_color_deltaE(
+            colorset=colorset,
+            ax=ax,
+            cmap=cmap,
+            uniform_space=uniform_space,
+            cvd_type=cvd_type,
+            normalize=normalize,
+            wspace=wspace,
+            hspace=hspace,figsize=figsize,
+        )
 
 
 class Colors(_ColorRegistry[ColorType]):
