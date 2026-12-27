@@ -28,11 +28,7 @@ Parameter-free stretches:
 
 Stretches parameterized by ``a``:
 
-- :class:`'log' <astropy.visualization.LogStretch>`, :class:`'asinh' <astropy.visualization.AsinhStretch>`, :class:`'sinh' <astropy.visualization.SinhStretch>`: scale is passed as the Astropy parameter ``a``.
-
-Power stretch:
-
-- :class:`'power' <astropy.visualization.PowerStretch>`: scale is the exponent.
+- :class:`'log' <astropy.visualization.LogStretch>`, :class:`'asinh' <astropy.visualization.AsinhStretch>`, :class:`'sinh' <astropy.visualization.SinhStretch>`, :class:`'power' <astropy.visualization.PowerStretch>`, :class:`'powerdist' <astropy.visualization.PowerDistStretch>`: scale is passed as the Astropy parameter ``a``.
 
 Data-derived stretch:
 
@@ -71,7 +67,7 @@ to be supplied as the exponent. ``scale`` is not accepted for ``'linear'``, ``'s
      - ``scale``
    * - :class:`'linear' <astropy.visualization.LinearStretch>`, :class:`'sqrt' <astropy.visualization.SqrtStretch>`, :class:`'squared' <astropy.visualization.SquaredStretch>`
      - Not accepted.
-   * - :class:`'log' <astropy.visualization.LogStretch>`, :class:`'asinh' <astropy.visualization.AsinhStretch>`, :class:`'sinh' <astropy.visualization.SinhStretch>`, :class:`'power' <astropy.visualization.PowerStretch>`, :class:`'power' <astropy.visualization.PowerDistStretch>`
+   * - :class:`'log' <astropy.visualization.LogStretch>`, :class:`'asinh' <astropy.visualization.AsinhStretch>`, :class:`'sinh' <astropy.visualization.SinhStretch>`, :class:`'power' <astropy.visualization.PowerStretch>`, :class:`'powerdist' <astropy.visualization.PowerDistStretch>`
      - Astropy parameter ``a``.
    * - :class:`'histeq' <astropy.visualization.HistEqStretch>`
      - Not accepted. The mapping is derived from ``data``.
