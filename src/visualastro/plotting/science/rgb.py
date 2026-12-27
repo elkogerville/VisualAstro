@@ -184,8 +184,8 @@ def make_rgb(
     image_g: NDArray | u.Quantity | Projection,
     image_b: NDArray | u.Quantity | Projection,
     interval: (
-        BaseInterval | tuple[BaseInterval, BaseInterval, BaseInterval] | None
-    ) = None,
+        BaseInterval | tuple[BaseInterval, BaseInterval, BaseInterval] | None | _Unset
+    ) = _UNSET,
     stretch: StretchType = LinearStretch(),
     scale: float | None = None,
     percentile: float = 99.5,
@@ -211,8 +211,9 @@ def make_rgb(
     interval : BaseInterval | tuple | None, optional, default=None
         Display limits. Pass a single interval to apply it to all
         channels, or a tuple of three intervals ordered (R, G, B).
-        If ``None``, each channel's limits run from 0 to the `percentile`-th
-        percentile of its data, adjusted by `shared` and `boost`.
+        If ``None``, uses ``ManualInterval(vmin=0, vmax=None)``.
+        If ``_UNSET``, each channel is scaled from 0 to the value at
+        ``percentile`` of its data, adjusted by ``shared`` and `boost`.
     stretch : StretchType, optional, default=LinearStretch()
         Which stretch to apply. Pass either its name or a ready-made
         :class:`~astropy.visualization.BaseStretch` instance. The following
@@ -232,11 +233,11 @@ def make_rgb(
         Percentile for the automatic upper limit.
         Used only if ``interval`` is ``None``.
     shared : bool, optional, default=True
-        If True, use the largest of the three upper limits for all
-        channels. Used only if `interval` is None.
+        If ``True``, use the largest of the three upper limits for all
+        channels. Used only if ``interval`` is None.
     boost : tuple, optional, default=(1.0, 1.0, 1.0)
         Positive per-channel factors (R, G, B); values above 1 brighten.
-        Used only if `interval` is None.
+        Used only if ``interval`` is None.
     filename : str | Path | None, optional, default=None
         Output image path. If None, nothing is saved.
     output_dtype : DTypeLike, optional, default=numpy.uint8
@@ -266,11 +267,13 @@ def make_rgb(
     if len({d.shape for d in data}) != 1 or data[0].ndim != 2:
         raise ValueError('Inputs must be 2D with identical shapes.')
 
-    if interval is None:
+    if interval is _UNSET:
         vmax = np.array([np.nanpercentile(d, percentile) for d in data])
         if shared:
             vmax[:] = vmax.max()
         interval = [ManualInterval(0, v / b) for v, b in zip(vmax, boost, strict=True)]
+    elif interval is None:
+        interval = ManualInterval(vmin=0, vmax=None)
 
     if isinstance(stretch, str):
         stretch = color_stretch(stretch, scale=scale)
