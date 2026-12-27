@@ -336,7 +336,7 @@ def color_norm(
 
         - ``'linear'``, ``'sqrt'``, ``'squared'``: no parameter.
         - ``'log'``, ``'asinh'``, ``'sinh'``, ``'power'``, ``'powerdist'``:
-            ``scale`` is the Astropy parameter ``a``.
+          ``scale`` is the Astropy parameter ``a``.
         - ``'histeq'``: histogram equalization, derived from ``data``.
 
         ``None`` uses a ``'linear'`` stretch.
@@ -345,7 +345,7 @@ def color_norm(
 
         - `'minmax'` or `'zscale'`.
         - A scalar `p` with `0 < p <= 100`: central percentile interval.
-            `99.5` uses the 0.25th and 99.75th percentiles.
+          ``99.5`` uses the 0.25th and 99.75th percentiles.
         - `(low, high)` percentiles, for asymmetric cuts.
         - A `BaseInterval` instance.
         - `None`: compute nothing; only explicit `vmin`/`vmax` are returned.
