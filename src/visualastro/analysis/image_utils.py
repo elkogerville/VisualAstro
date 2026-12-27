@@ -26,7 +26,6 @@ from astropy.units import Quantity
 from astropy.wcs import WCS
 from numpy.typing import DTypeLike, NDArray
 from scipy.ndimage import convolve
-from spectral_cube.lower_dimensional_structures import Projection, Slice
 
 from visualastro.core.array_types import _is_iterable
 from visualastro.core.configuration import (
@@ -48,6 +47,8 @@ from visualastro.optional_dependencies._regions import (
 )
 from visualastro.optional_dependencies._spectralcube import (
     _HAS_SPECTRAL_CUBE,
+    Projection,
+    Slice,
     SpectralCube,
 )
 from visualastro.optional_dependencies._tqdm import tqdm

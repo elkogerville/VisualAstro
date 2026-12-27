@@ -24,10 +24,10 @@ from astropy.visualization import (
     make_rgb as mrgb,
 )
 from numpy.typing import DTypeLike, NDArray
-from spectral_cube import Projection
 
 from visualastro.analysis.image_utils import get_filter_wavelength, get_hdu
 from visualastro.core.configuration import _UNSET, _Unset
+from visualastro.optional_dependencies._spectralcube import Projection
 from visualastro.plotting.core.axes import get_ax
 from visualastro.plotting.core.stretch import StretchType, color_stretch
 
