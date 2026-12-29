@@ -547,8 +547,8 @@ def load_spectral_cube(
 
 def cutout_2d(
     data: NDArray | Quantity | Projection | Slice,
-    size: int | float | Quantity | tuple[int | float | Quantity, int | float | Quantity],
     position: tuple[float, float] | tuple[Quantity, Quantity] | SkyCoord | None = None,
+    size: int | float | Quantity | tuple[int | float | Quantity, int | float | Quantity] = [5, 5]*u.pix,
     wcs: WCS | None = None,
     mode: Literal['trim', 'partial', 'strict'] = 'trim',
     frame: str = 'icrs',
@@ -562,7 +562,15 @@ def cutout_2d(
     ----------
     data : ArrayLike | Quantity
         The 2D image to crop.
-    size : int | float | Quantity | tuple
+    position : tuple | Quantity tuple | SkyCoord, optional, default=None
+        The center of the cutout region. Accepted formats are:
+
+        - `(x, y)` : pixel coordinates (integers or floats)
+        - `(ra, dec)` : sky coordinates as `~astropy.units.Quantity` in angular units
+        - :class:`~astropy.coordinates.SkyCoord` : directly specify a coordinate object
+        - If ``None``, defaults to the center of the image.
+
+    size : int | float | Quantity | tuple, optional, default=[5, 5]*u.pix
         Cutout size. A scalar gives a square centered around position;
         a tuple is (ny, nx), i.e. (height, width). Unitless values and
         `u.pix` are pixels; angular units are sky size. Examples:
@@ -574,14 +582,7 @@ def cutout_2d(
         - tuple of int | float : `(7, 8)`
         - tuple of Quantity : `(6*u.arcsec, 4*u.arcsec)`
         - mixed tuple : `(7, 4*u.arcsec)`
-
-    position : tuple | Quantity tuple | SkyCoord, optional, default=None
-        The center of the cutout region. Accepted formats are:
-
-        - `(x, y)` : pixel coordinates (integers or floats)
-        - `(ra, dec)` : sky coordinates as `~astropy.units.Quantity` in angular units
-        - :class:`~astropy.coordinates.SkyCoord` : directly specify a coordinate object
-        - If ``None``, defaults to the center of the image.
+        - If omitted, defaults to a 5-by-5-pixel square.
 
     wcs : astropy.wcs.WCS | None, optional, default=None
         WCS corresponding to `data`. If is ``None`` and ``data`` has an attribute
@@ -935,23 +936,24 @@ def mask_image(
 def compute_line(points):
     """
     Compute the slope and intercept of a line passing through two points.
+
     Parameters
     ----------
     points : list or tuple of tuples
         A sequence containing exactly two points, each as (x, y), e.g.,
         [(x0, y0), (x1, y1)].
+
     Returns
     -------
     m : float
         Slope of the line.
     b : float
         Intercept of the line (y = m*x + b).
+
     Notes
     -----
-
     * The function assumes the two points have different x-coordinates.
     * If the x-coordinates are equal, a ZeroDivisionError will be raised.
-
     """
     m = (points[0][1] - points[1][1]) / (points[0][0] - points[1][0])
     b = points[0][1] - m*points[0][0]
@@ -1090,27 +1092,28 @@ def get_filter_wavelength(
     Convert filter names to wavelengths.
     https://en.wikipedia.org/wiki/Photometric_system
 
-    # TODO future astroquerry function
+    TODO future astroquerry function
 
     Parameters
     ----------
-    filter : str or sequence
+    filter : str | Sequence[str]
         A filter name or a sequence of filter names.
-    error_mode : str
-        If 'every', raises ValueError if any conversion fails.
-        If 'all', raises ValueError if all conversions fail,
-            otherwise uses nan.
-        If 'nan', uses nan for failed conversions even if all nan.
-            No error raised in any scenario.
-        Default: 'every'.
+
+    error_mode : str, optional, default='every'
+        The way missing filters are handled. The case-insensitive options are:
+        - `every` : raises ValueError if any conversion fails;
+        - `all` : raises ValueError if all conversions fail and otherwise uses
+            np.nan;
+        - `nan` : uses np.nan for failed conversions even if it results in an
+            all-nan slice. No error raised in any scenario.
 
     Returns
     -------
-    wavelength : list
+    list
         List of wavelengths.
 
     Raises
-    -------
+    ------
     ValueError
         If `error_mode` is not in `('every', 'all', 'nan')`.
         If `error_mode` is 'every' and a filter is not found.
@@ -1133,6 +1136,13 @@ def get_filter_wavelength(
         'q': 21000
     }
 
+    error_mode = error_mode.casefold()
+    if error_mode not in ('every', 'all', 'nan'):
+        raise ValueError(
+            f'Invalid error_mode: {error_mode}. Allowed error_mode are '
+            '`every`, `all`, and `nan` (case-insensitive).'
+        )
+
     scalar = False
     if not _is_iterable(filter):
         filter = [filter]
@@ -1144,13 +1154,14 @@ def get_filter_wavelength(
             wavelengths.append(map[f.casefold().replace("'", '')])
         except KeyError:
             if error_mode == 'every':
-                raise ValueError(f'Filter {f} not found.')
-            elif error_mode in ('all', 'nan'):
-                wavelengths.append(np.nan)
+                raise ValueError(f'Filter {f} not found.') from None
             else:
-                raise ValueError(f'Invalid error_mode: {error_mode}')
+                wavelengths.append(np.nan)
 
     if error_mode == 'all' and all(np.isnan(wavelengths)):
-        raise ValueError('All filters not found.')
+        raise ValueError(
+            f'None of the filters in {filter} is found. '
+            "To allow all-NaN slices, call with `error_mode='nan'`."
+        )
 
     return wavelengths[0] if scalar else wavelengths

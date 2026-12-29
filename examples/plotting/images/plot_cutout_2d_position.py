@@ -28,7 +28,7 @@ axs[0].imshow(data, cmap='plasma', norm=norm)  # original image
 va.set_title('original image', ax=axs[0])
 
 for ax, position, label in zip(axs[1:], positions, labels):
-    cutout = va.cutout_2d(data, size=400, position=position, wcs=header)
+    cutout = va.cutout_2d(data, position=position, size=400, wcs=header)
     ax.reset_wcs(cutout.wcs)
     norm = va.color_norm(cutout.data, stretch='asinh', interval=99.4)
     ax.imshow(cutout.data, cmap='plasma', norm=norm)

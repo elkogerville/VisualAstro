@@ -9,7 +9,7 @@ with fits.open(example_fits()) as hdul:
     data = hdul[0].data
     header = hdul[0].header
 
-sizes = [400, (350,300), 2*u.arcmin, (2*u.arcmin, 4*u.arcmin)]
+sizes = [400, (350, 300), 2*u.arcmin, (2*u.arcmin, 4*u.arcmin)]
 labels = ['400 × 400 pix', '350 × 300 pix', '2 × 2 arcmin', '2 × 4 arcmin']
 
 va.style.use(['full', 'cm'])
