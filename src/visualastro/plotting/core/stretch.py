@@ -219,9 +219,9 @@ def color_stretch(
     """
     Construct an Astropy stretch from its name and an optional ``scale``.
 
-    A stretch is a function that transforms normalized intensities in [0, 1]
-    into new values in [0, 1]. Normalization limits are resolved separately
-    by `color_interval`.
+    A stretch is a function that transforms normalized intensities on the
+    interval [0, 1] to new values on [0, 1]. Normalization limits are
+    resolved separately by `color_interval`.
 
     Parameters
     ----------
@@ -230,7 +230,7 @@ def color_stretch(
         :class:`~astropy.visualization.BaseStretch` instance. The following
         are the accepted stretch names, along with how ``scale`` applies to each:
 
-        - ``'linear'``, ``'sqrt'``, ``'squared'``: no parameter.
+        - ``'linear'``, ``'sqrt'``, ``'squared'``: ``scale`` parameter is not accepted.
         - ``'log'``, ``'asinh'``, ``'sinh'``, ``'power'``, ``'powerdist'``:
           ``scale`` is the Astropy parameter ``a``.
         - ``'histeq'``: histogram equalization, derived from ``data``.
@@ -238,8 +238,8 @@ def color_stretch(
     scale : float | np.floating | None, optional, default=None
         Stretch parameter. Must be finite and `> 0`. `None` uses the Astropy
         default for ``'log'``, ``'asinh'``, and ``'sinh'``, while ``'power'`` requires
-        an explicit value. Not allowed with stretches that take
-        no parameter, or with a `BaseStretch` instance.
+        an explicit value. Not allowed with stretches that do not accept a ``scale``
+        parameter, or with a :class:`~astropy.visualization.BaseStretch` instance.
     data : ArrayLike | None, optional, default=None
         Values to equalize. Required for ``'histeq'``, ignored otherwise.
         Non-finite values are dropped. For a mapping that does not spend
@@ -248,7 +248,7 @@ def color_stretch(
 
     Returns
     -------
-    BaseStretch
+    BaseStretch : :class:`~astropy.visualization.BaseStretch`
         Stretch instance.
 
     Raises
