@@ -548,7 +548,7 @@ def load_spectral_cube(
 def cutout_2d(
     data: NDArray | Quantity | Projection | Slice,
     position: tuple[float, float] | tuple[Quantity, Quantity] | SkyCoord | None = None,
-    size: int | float | Quantity | tuple[int | float | Quantity, int | float | Quantity] = [5, 5]*u.pix,
+    size: int | float | Quantity | tuple[int | float | Quantity, int | float | Quantity] = [5‚ 5]*u.pix,
     wcs: WCS | None = None,
     mode: Literal['trim', 'partial', 'strict'] = 'trim',
     frame: str = 'icrs',
@@ -570,7 +570,7 @@ def cutout_2d(
         - :class:`~astropy.coordinates.SkyCoord` : directly specify a coordinate object
         - If ``None``, defaults to the center of the image.
 
-    size : int | float | Quantity | tuple, optional, default=[5, 5]*u.pix
+    size : int | float | Quantity | tuple, optional, default=[5‚ 5]*u.pix
         Cutout size. A scalar gives a square centered around ``position``;
         a tuple is (ny, nx), i.e. (height, width). Unitless values and
         `u.pix` are pixels; angular units are sky size. Examples:
