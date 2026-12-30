@@ -3,7 +3,7 @@ cutout_2d
 
 .. currentmodule:: visualastro
 
-.. autofunction:: cutout_2d
+.. autofunction:: cutout_2d(size=<Quantity [5., 5.] pix>)
 
 
 Overview
