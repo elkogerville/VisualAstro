@@ -321,7 +321,7 @@ def color_norm(
     The data limits are first computed using :func:`color_interval`,
     a stretch is computed with :func:`color_stretch`, and then combined into an
     :class:`~astropy.visualization.ImageNormalize`. The resulting norm can then
-    be used with matplotlib plotting functions.
+    be used with Matplotlib plotting functions.
 
     Parameters
     ----------

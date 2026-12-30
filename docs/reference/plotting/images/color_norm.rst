@@ -13,10 +13,10 @@ Build a Matplotlib norm for color-mapping ``data``. The data limits
 are first computed using :func:`color_interval`, a stretch is applied
 using :func:`color_stretch`, and then combined into an
 :class:`~astropy.visualization.ImageNormalize`. The resulting norm can then
-be used with matplotlib plotting functions.
+be used with Matplotlib plotting functions.
 
 Pass the resulting norm to the artist as ``norm=``. Never pass ``vmin`` or ``vmax`` to the
-artist alongside it. Here we show a basic log stretch applied to the eagle nebula.
+artist alongside it. Here we show a basic log stretch applied to the Eagle Nebula.
 
 .. plot:: ../examples/plotting/images/plot_color_norm_basic.py
     :include-source: True
@@ -26,9 +26,9 @@ Stretch and Scale
 ^^^^^^^^^^^^^^^^^
 
 The ``stretch`` and ``scale`` arguments follow the same conventions as :func:`color_stretch`.
-``stretch`` accepts a string identifier or a :class:`~astropy.visualization.BaseStretch` instance,
-and ``None`` applies a linear stretch. ``scale`` requires ``stretch`` to be set, and its
-meaning depends on the stretch:
+``stretch`` accepts a string identifier or a :class:`~astropy.visualization.BaseStretch` instance.
+If ``stretch`` is ``None``, a linear stretch is applied. ``scale`` requires ``stretch`` to be set,
+and its meaning depends on the type of stretch:
 
 .. list-table::
    :header-rows: 1
@@ -46,8 +46,8 @@ meaning depends on the stretch:
      - Not accepted. The instance is used unchanged.
 
 
-The following figure shows the stretches that take no ``scale``: ``'linear'``,
-``'sqrt'``, ``'squared'``, and ``'histeq'``.
+The following figure shows the stretches that do not accept a ``scale``:
+``'linear'``, ``'sqrt'``, ``'squared'``, and ``'histeq'``.
 
 .. plot:: ../examples/plotting/images/plot_color_norm_no_scale_stretches.py
     :include-source: True
@@ -61,6 +61,8 @@ The following figure shows the stretches controlled by ``scale``: ``'log'``,
 
 
 Often it is desirable to tune ``scale`` to better suit the data being plotted.
+We can see in the example below that more features are visible in the Eagle
+Nebula when we use a smaller ``scale`` value:
 
 .. plot:: ../examples/plotting/images/plot_color_norm_scale.py
     :include-source: True
@@ -72,7 +74,7 @@ Limits
 The normalization limits are resolved by :func:`color_interval`. By default, ``interval`` is ``None``, which
 disables the interval computation entirely, and any missing limit then falls back to the finite minimum or
 maximum of ``data``. Either bound can also be set directly with ``vmin`` or ``vmax``, which overrides the
-interval for that bound only and leaves the other one to the interval.
+interval for that bound only and leaves the other one to be computed with ``interval``.
 
 .. code-block:: python
 
