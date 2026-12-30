@@ -392,6 +392,9 @@ def average_colors(
     tuple[float, float, float, float] | list[tuple[float, float, float, float]] :
         If `fmt='rgba'`.
     """
+    # u should convert the colors to list using `_ensure_iterable` first then to rgb using `as_color`
+    # hehe <3
+    # then u can convert back to desired fmt using `as_color` for the return
     rgb_values = np.zeros([len(colors), 3])
 
     for i,c in enumerate(colors):
