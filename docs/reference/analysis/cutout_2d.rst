@@ -11,7 +11,7 @@ Overview
 
 Create a cutout of a 2D image while keeping its world coordinates. You choose where
 the cutout is centered and how big it is, in pixels or in angles on the sky. The result
-is an :class:`~astropy.nddata.Cutout2D` object.
+is a :class:`~astropy.nddata.Cutout2D` object.
 
 
 Position
@@ -30,10 +30,10 @@ unset centers the cutout on the image center.
 Size
 ^^^^
 
-A single value produces a square cutout. A tuple is read as ``(ny, nx)``, height
-first, which is the reverse of the ``(x, y)`` order used for positions. Numbers
-without units are pixels, while angular quantities are converted using the pixel
-scale of the image and rounded to whole pixels.
+Passing in a single value produces a square cutout. A tuple is read as ``(ny, nx)``,
+with height first. Note that this is the reverse of the ``(x, y)`` order used for
+positions. Numbers without units are interpreted as pixels, while angular quantities
+are converted using the pixel scale of the image and are rounded to whole pixels.
 
 .. plot:: ../examples/plotting/images/plot_cutout_2d_size.py
     :include-source: True
@@ -54,7 +54,8 @@ the image.
    * - ``'trim'`` (default)
      - Keeps only the overlapping pixels, so the result may be smaller than requested.
    * - ``'partial'``
-     - Keeps the requested size and fills the outside pixels with ``fill_value``.
+     - Keeps the requested size and fills the outside pixels with ``fill_value``,
+       which is NaN by default.
    * - ``'strict'``
      - Raises an error unless the cutout fits entirely inside the image.
 

@@ -571,7 +571,7 @@ def cutout_2d(
         - If ``None``, defaults to the center of the image.
 
     size : int | float | Quantity | tuple, optional, default=[5, 5]*u.pix
-        Cutout size. A scalar gives a square centered around position;
+        Cutout size. A scalar gives a square centered around ``position``;
         a tuple is (ny, nx), i.e. (height, width). Unitless values and
         `u.pix` are pixels; angular units are sky size. Examples:
 
@@ -585,8 +585,8 @@ def cutout_2d(
         - If omitted, defaults to a 5-by-5-pixel square.
 
     wcs : astropy.wcs.WCS | None, optional, default=None
-        WCS corresponding to `data`. If is ``None`` and ``data`` has an attribute
-        ``.wcs``, it will be used automatically.
+        WCS corresponding to ``data``. If ``wcs`` is ``None`` and ``data``
+        has an attribute ``.wcs``, it will be used automatically.
     mode : {'trim', 'partial', 'strict'}, optional, default='trim'
         Defines how the function handles edges that fall outside the image:
 
