@@ -369,6 +369,40 @@ def _desaturate_color(color: ColorType, factor: int | float = 0.5) -> str:
     return mcolors.to_hex(rgb_new)
 
 
+def average_colors(
+    colors: ColorType | Sequence[ColorType],
+    fmt: Literal['hex', 'rgb', 'rgba'] = 'hex'
+) -> str | RGBTuple | RGBATuple | list[str | RGBTuple | RGBATuple]:
+    """
+    Get the element-wise RGB average of a set of colors.
+
+    Parameters
+    ----------
+    color : ColorType | Sequence[ColorType]
+        Colors to average.
+    fmt : {'hex', 'rgb', 'rgba'}, optional, default='hex'
+        Output color format.
+
+    Returns
+    -------
+    str | list[str] :
+        If `fmt='hex'`.
+    tuple[float, float, float] | list[tuple[float, float, float]] :
+        If `fmt='rgb'`.
+    tuple[float, float, float, float] | list[tuple[float, float, float, float]] :
+        If `fmt='rgba'`.
+    """
+    rgb_values = np.zeros([len(colors), 3])
+
+    for i,c in enumerate(colors):
+        rgb_values[i] = [int(c[1:3],16), int(c[3:5],16), int(c[5:7],16)]
+
+    rgb_avg = np.mean(rgb_values, axis = 0, dtype = int)
+    hex_avg = '#' + hex(rgb_avg[0])[2:] + hex(rgb_avg[1])[2:] + hex(rgb_avg[2])[2:]
+
+    return hex_avg
+
+
 def _soup_of_the_day() -> ColorType:
     """Get daily soup color."""
     day = datetime.datetime.today().weekday()
