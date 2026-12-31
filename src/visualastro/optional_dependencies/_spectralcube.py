@@ -10,10 +10,11 @@ from textwrap import dedent
 
 try:
     from spectral_cube import SpectralCube
-    from spectral_cube.lower_dimensional_structures import Slice
+    from spectral_cube.lower_dimensional_structures import Projection, Slice
     _HAS_SPECTRAL_CUBE = True
 except ImportError:
     SpectralCube = None
+    Projection = None
     Slice = None
     _HAS_SPECTRAL_CUBE = False
 

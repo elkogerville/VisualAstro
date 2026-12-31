@@ -11,14 +11,17 @@ from __future__ import annotations
 import glob
 import warnings
 from collections.abc import Sequence
+from numbers import Real
 from pathlib import Path
 from typing import Literal
 
 import astropy.units as u
 import matplotlib.pyplot as plt
 import numpy as np
+from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.io.fits import HDUList, Header, ImageHDU, PrimaryHDU
+from astropy.nddata import Cutout2D
 from astropy.units import Quantity
 from astropy.wcs import WCS
 from numpy.typing import DTypeLike, NDArray
@@ -44,6 +47,8 @@ from visualastro.optional_dependencies._regions import (
 )
 from visualastro.optional_dependencies._spectralcube import (
     _HAS_SPECTRAL_CUBE,
+    Projection,
+    Slice,
     SpectralCube,
 )
 from visualastro.optional_dependencies._tqdm import tqdm
@@ -51,9 +56,10 @@ from visualastro.optional_dependencies.register import (
     _offer_dependency,
     _require_dependency,
 )
-from visualastro.utils.wcs_utils import _reproject_wcs
+from visualastro.utils.wcs_utils import _reproject_wcs, get_wcs_celestial
 
 __all__ = [
+    'cutout_2d',
     'get_hdu',
     'get_hdu_from_hdu_list',
     'load_data_cube',
@@ -117,7 +123,7 @@ def get_hdu_from_hdu_list(
 ) -> ImageHDU | PrimaryHDU:
     """
     Get an HDU object from an `~astropy.io.fits.HDUList` object.
-    
+
     JWST data products store the image in the second HDU,
     with the primary HDU containing metadata about the observation.
     This function will concatenate the header of the primary HDU
@@ -539,6 +545,114 @@ def load_spectral_cube(
     return DataCube(spectral_cube, header=hdr, error=error_array)
 
 
+def cutout_2d(
+    data: NDArray | Quantity | Projection | Slice,
+    position: tuple[float, float] | tuple[Quantity, Quantity] | SkyCoord | None = None,
+    size: int | float | Quantity | tuple[int | float | Quantity, int | float | Quantity] = [5, 5]*u.pix,
+    wcs: WCS | None = None,
+    mode: Literal['trim', 'partial', 'strict'] = 'trim',
+    frame: str = 'icrs',
+    fill_value: float = np.nan,
+    copy: bool = True,
+) -> Cutout2D:
+    """
+    Crop a 2D image using pixel or sky coordinates.
+
+    Parameters
+    ----------
+    data : ArrayLike | Quantity
+        The 2D image to crop.
+    position : tuple | Quantity tuple | SkyCoord, optional, default=None
+        The center of the cutout region. Accepted formats are:
+
+        - `(x, y)` : pixel coordinates (integers or floats)
+        - `(ra, dec)` : sky coordinates as `~astropy.units.Quantity` in angular units
+        - :class:`~astropy.coordinates.SkyCoord` : directly specify a coordinate object
+        - If ``None``, defaults to the center of the image.
+
+    size : int | float | Quantity | tuple, optional, default=[5, 5]*u.pix
+        Cutout size. A scalar gives a square centered around ``position``;
+        a tuple is (ny, nx), i.e. (height, width). Unitless values and
+        `u.pix` are pixels; angular units are sky size. Examples:
+
+        - int | float : `7`
+        - Quantity (pixel) : `7*u.pix`
+        - Quantity (angular) : `6*u.arcsec`
+        - Quantity array : `(6, 4)*u.arcsec`
+        - tuple of int | float : `(7, 8)`
+        - tuple of Quantity : `(6*u.arcsec, 4*u.arcsec)`
+        - mixed tuple : `(7, 4*u.arcsec)`
+        - If omitted, defaults to a 5-by-5-pixel square.
+
+    wcs : astropy.wcs.WCS | None, optional, default=None
+        WCS corresponding to ``data``. If ``wcs`` is ``None`` and ``data``
+        has an attribute ``.wcs``, it will be used automatically.
+    mode : {'trim', 'partial', 'strict'}, optional, default='trim'
+        Defines how the function handles edges that fall outside the image:
+
+        - 'trim': Trim the cutout to fit within the image bounds.
+        - 'partial': Include all pixels that overlap the image, padded with NaNs.
+        - 'strict': Raise an error if any part of the cutout is outside the image.
+
+    frame : str, optional, default='icrs'
+        Coordinate frame for interpreting RA/Dec values when creating the `SkyCoord`.
+    fill_value : int | float, optional, default=np.nan
+        Value for off-image pixels. Only used if `mode='partial'`.
+        Must be compatible with the dtype of `data`.
+    copy : bool, optional, default=True
+        If ``False``, the cutout data will be a view into the original ``data``.
+
+    Returns
+    -------
+    Cutout2D
+        Cutout object with a copy of the cropped pixels. See the
+        `Cutout2D docs <https://docs.astropy.org/en/stable/api/astropy.nddata.Cutout2D.html>`_.
+
+    Raises
+    ------
+    ValueError
+        If there is no celestial WCS, `data` is not 2D, or overlap is invalid.
+    TypeError
+        If `position` is unsupported.
+    """
+    wcs = get_wcs_celestial(data if wcs is None else wcs)
+    if wcs is None:
+        raise ValueError (
+            'WCS is None. Provide a WCS or crop manually with slicing.'
+        )
+
+    data = (
+        np.asanyarray(getattr(data, 'data', data)
+        if not isinstance(data, np.ndarray) else data)
+    )
+    if data.ndim != 2:
+        raise ValueError(f'data must be 2D, got {data.ndim}D.')
+    if mode == 'partial' and data.dtype.kind in 'iub' and np.isnan(fill_value):
+        data = data.astype(float)
+
+    # default to center of image
+    if position is None:
+        ny, nx = data.shape
+        position = tuple([nx / 2, ny / 2])
+    elif not isinstance(position, SkyCoord):
+        if not isinstance(position, list | tuple | np.ndarray) or len(position) != 2:
+            raise TypeError('position must be a length-2 sequence or SkyCoord.')
+        if all(isinstance(p, Quantity) for p in position):
+            position = SkyCoord(ra=position[0], dec=position[1], frame=frame)
+        elif not all(isinstance(p, Real) for p in position):
+            raise TypeError('position elements must both be Real or Quantity.')
+
+    return Cutout2D(
+        data,
+        position=position,
+        size=size,
+        wcs=wcs,
+        mode=mode,
+        fill_value=fill_value,
+        copy=copy,
+    )
+
+
 # Cube Manipulation Functions
 # ---------------------------
 def stack_cube(
@@ -822,23 +936,24 @@ def mask_image(
 def compute_line(points):
     """
     Compute the slope and intercept of a line passing through two points.
+
     Parameters
     ----------
     points : list or tuple of tuples
         A sequence containing exactly two points, each as (x, y), e.g.,
         [(x0, y0), (x1, y1)].
+
     Returns
     -------
     m : float
         Slope of the line.
     b : float
         Intercept of the line (y = m*x + b).
+
     Notes
     -----
-
     * The function assumes the two points have different x-coordinates.
     * If the x-coordinates are equal, a ZeroDivisionError will be raised.
-
     """
     m = (points[0][1] - points[1][1]) / (points[0][0] - points[1][0])
     b = points[0][1] - m*points[0][0]
@@ -977,27 +1092,28 @@ def get_filter_wavelength(
     Convert filter names to wavelengths.
     https://en.wikipedia.org/wiki/Photometric_system
 
-    # TODO future astroquerry function
+    TODO future astroquerry function
 
     Parameters
     ----------
-    filter : str or sequence
+    filter : str | Sequence[str]
         A filter name or a sequence of filter names.
-    error_mode : str
-        If 'every', raises ValueError if any conversion fails.
-        If 'all', raises ValueError if all conversions fail,
-            otherwise uses nan.
-        If 'nan', uses nan for failed conversions even if all nan.
-            No error raised in any scenario.
-        Default: 'every'.
+
+    error_mode : str, optional, default='every'
+        The way missing filters are handled. The case-insensitive options are:
+        - `every` : raises ValueError if any conversion fails;
+        - `all` : raises ValueError if all conversions fail and otherwise uses
+            np.nan;
+        - `nan` : uses np.nan for failed conversions even if it results in an
+            all-nan slice. No error raised in any scenario.
 
     Returns
     -------
-    wavelength : list
+    list
         List of wavelengths.
 
     Raises
-    -------
+    ------
     ValueError
         If `error_mode` is not in `('every', 'all', 'nan')`.
         If `error_mode` is 'every' and a filter is not found.
@@ -1020,6 +1136,13 @@ def get_filter_wavelength(
         'q': 21000
     }
 
+    error_mode = error_mode.casefold()
+    if error_mode not in ('every', 'all', 'nan'):
+        raise ValueError(
+            f'Invalid error_mode: {error_mode}. Allowed error_mode are '
+            '`every`, `all`, and `nan` (case-insensitive).'
+        )
+
     scalar = False
     if not _is_iterable(filter):
         filter = [filter]
@@ -1031,13 +1154,14 @@ def get_filter_wavelength(
             wavelengths.append(map[f.casefold().replace("'", '')])
         except KeyError:
             if error_mode == 'every':
-                raise ValueError(f'Filter {f} not found.')
-            elif error_mode in ('all', 'nan'):
-                wavelengths.append(np.nan)
+                raise ValueError(f'Filter {f} not found.') from None
             else:
-                raise ValueError(f'Invalid error_mode: {error_mode}')
+                wavelengths.append(np.nan)
 
     if error_mode == 'all' and all(np.isnan(wavelengths)):
-        raise ValueError('All filters not found.')
+        raise ValueError(
+            f'None of the filters in {filter} is found. '
+            "To allow all-NaN slices, call with `error_mode='nan'`."
+        )
 
     return wavelengths[0] if scalar else wavelengths

@@ -14,6 +14,7 @@ from astropy.visualization import (
     LogStretch,
     MinMaxInterval,
     PercentileInterval,
+    PowerDistStretch,
     PowerStretch,
     SinhStretch,
     SqrtStretch,
@@ -36,7 +37,8 @@ IntervalType: TypeAlias = (
 )
 
 StretchName: TypeAlias = Literal[
-    'linear', 'sqrt', 'squared', 'log', 'asinh', 'sinh', 'power', 'histeq'
+    'linear', 'sqrt', 'squared', 'log', 'asinh',
+    'sinh', 'power', 'powerdist', 'histeq'
 ]
 
 StretchType: TypeAlias = StretchName | BaseStretch
@@ -57,6 +59,7 @@ _SCALED_STRETCHES: dict[str, type[BaseStretch]] = {
     'asinh': AsinhStretch,
     'sinh': SinhStretch,
     'power': PowerStretch,
+    'powerdist': PowerDistStretch,
 }
 _SUPPORTED_STRETCHES = [*_FIXED_STRETCHES, *_SCALED_STRETCHES, 'histeq']
 
@@ -216,26 +219,27 @@ def color_stretch(
     """
     Construct an Astropy stretch from its name and an optional ``scale``.
 
-    A stretch is a function that transforms normalized intensities in [0, 1]
-    into new values in [0, 1]. Normalization limits are resolved separately
-    by `color_interval`.
+    A stretch is a function that transforms normalized intensities on the
+    interval [0, 1] to new values on [0, 1]. Normalization limits are
+    resolved separately by `color_interval`.
 
     Parameters
     ----------
     stretch : StretchType
-        Stretch name, or a :class:`~astropy.visualization.BaseStretch`
-        instance (returned unchanged).
+        Which stretch to apply. Pass either its name or a ready-made
+        :class:`~astropy.visualization.BaseStretch` instance. The following
+        are the accepted stretch names, along with how ``scale`` applies to each:
 
-        - ``'linear'``, ``'sqrt'``, ``'squared'``: no parameter.
-        - ``'log'``, ``'asinh'``, ``'sinh'``: ``scale`` is the Astropy parameter ``a``.
-        - ``'power'``: ``scale`` is the exponent.
+        - ``'linear'``, ``'sqrt'``, ``'squared'``: ``scale`` parameter is not accepted.
+        - ``'log'``, ``'asinh'``, ``'sinh'``, ``'power'``, ``'powerdist'``:
+          ``scale`` is the Astropy parameter ``a``.
         - ``'histeq'``: histogram equalization, derived from ``data``.
 
     scale : float | np.floating | None, optional, default=None
         Stretch parameter. Must be finite and `> 0`. `None` uses the Astropy
         default for ``'log'``, ``'asinh'``, and ``'sinh'``, while ``'power'`` requires
-        an explicit value. Not allowed with stretches that take
-        no parameter, or with a `BaseStretch` instance.
+        an explicit value. Not allowed with stretches that do not accept a ``scale``
+        parameter, or with a :class:`~astropy.visualization.BaseStretch` instance.
     data : ArrayLike | None, optional, default=None
         Values to equalize. Required for ``'histeq'``, ignored otherwise.
         Non-finite values are dropped. For a mapping that does not spend
@@ -244,7 +248,7 @@ def color_stretch(
 
     Returns
     -------
-    BaseStretch
+    BaseStretch : :class:`~astropy.visualization.BaseStretch`
         Stretch instance.
 
     Raises
@@ -317,7 +321,7 @@ def color_norm(
     The data limits are first computed using :func:`color_interval`,
     a stretch is computed with :func:`color_stretch`, and then combined into an
     :class:`~astropy.visualization.ImageNormalize`. The resulting norm can then
-    be used with matplotlib plotting functions.
+    be used with Matplotlib plotting functions.
 
     Parameters
     ----------
@@ -325,13 +329,14 @@ def color_norm(
         Values that will be color-mapped (the image, or `c` for a
         scatter plot). Units are stripped. Masked values are treated
         as NaN.
-    stretch : StretchType | None
-        Stretch name, or a :class:`~astropy.visualization.BaseStretch`
-        instance (returned unchanged).
+    stretch : StretchType | None, optional, default=None
+        Which stretch to apply. Pass either its name or a ready-made
+        :class:`~astropy.visualization.BaseStretch` instance. The following
+        are the accepted stretch names, along with how ``scale`` applies to each:
 
         - ``'linear'``, ``'sqrt'``, ``'squared'``: no parameter.
-        - ``'log'``, ``'asinh'``, ``'sinh'``: ``scale`` is the Astropy parameter ``a``.
-        - ``'power'``: ``scale`` is the exponent.
+        - ``'log'``, ``'asinh'``, ``'sinh'``, ``'power'``, ``'powerdist'``:
+          ``scale`` is the Astropy parameter ``a``.
         - ``'histeq'``: histogram equalization, derived from ``data``.
 
         ``None`` uses a ``'linear'`` stretch.
@@ -340,7 +345,7 @@ def color_norm(
 
         - `'minmax'` or `'zscale'`.
         - A scalar `p` with `0 < p <= 100`: central percentile interval.
-            `99.5` uses the 0.25th and 99.75th percentiles.
+          ``99.5`` uses the 0.25th and 99.75th percentiles.
         - `(low, high)` percentiles, for asymmetric cuts.
         - A `BaseInterval` instance.
         - `None`: compute nothing; only explicit `vmin`/`vmax` are returned.

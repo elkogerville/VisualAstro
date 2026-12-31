@@ -481,7 +481,7 @@ class VisualAstroConfig(PrettyRepr, ResetConfig):
     errorbar: ErrorBarConfig = field(default_factory=ErrorBarConfig)
 
     # imshow params
-    cmap: Colormap | str = 'turbo'
+    cmap: Colormap | str = 'plasma'
     sample_cmap: Colormap | str = 'turbo'
     origin: Literal['lower', 'upper'] = 'lower'
     norm: Literal['asinh', 'asinhnorm', 'log', 'power', 'twoslope', 'linear'] | None = None

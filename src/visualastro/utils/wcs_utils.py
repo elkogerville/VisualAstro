@@ -12,12 +12,9 @@ import copy
 from collections.abc import Sequence
 from typing import Any, Literal, cast, overload
 
-import astropy.units as u
 import numpy as np
-from astropy.coordinates import SkyCoord
 from astropy.io import fits
 from astropy.io.fits import Header
-from astropy.nddata import Cutout2D
 from astropy.units import Quantity, UnitBase
 from astropy.wcs import WCS
 from numpy.typing import NDArray
@@ -138,11 +135,11 @@ def get_wcs_celestial(obj: Any) -> WCS | None:
     obj : object
         The input object from which to extract a celestial WCS. This can be:
 
-        * an astropy.wcs.WCS instance
-        * an astropy.io.fits.Header
-        * any object with a `.wcs` attribute
-        * any object with a `.data` attribute
-        * any nested combination of the above
+        - an astropy.wcs.WCS instance
+        - an astropy.io.fits.Header
+        - any object with a `.wcs` attribute
+        - any object with a `.data` attribute
+        - any nested combination of the above
 
     Returns
     -------
@@ -158,10 +155,9 @@ def get_wcs_celestial(obj: Any) -> WCS | None:
     a 2D WCS containing only (RA, Dec).
     """
     wcs = get_wcs(obj)
-    if wcs is not None:
-        return wcs.celestial
-
-    return None
+    if wcs is None or not wcs.has_celestial:
+        return None
+    return wcs.celestial
 
 
 def get_header_wcs(header: Header | Sequence[Header]) -> WCS | list[WCS] | None:
@@ -232,139 +228,6 @@ def _is_valid_wcs_slice(key):
 
 # Data Transformations
 # --------------------
-def crop2D(data, size, position=None, wcs=None, mode='trim', frame='icrs', origin_idx=0):
-    """
-    Create a Cutout2D from array-like data using WCS and a world/pixel position.
-
-    Parameters
-    ----------
-    data : ArrayLike | Quantity
-        The image to crop. Must be 2D.
-    size : Quantity | float | int | tuple
-        Size of the cutout. Interpreted as pixels if unitless.
-        Ex:
-
-            * 6 * u.arcsec
-            * (6*u.deg, 4*u.deg)
-            * (7, 8)
-
-    position : tuple | Quantity tuple | SkyCoord, optional, default=None
-        The center of the cutout region. Accepted formats are:
-
-        * `(x, y)` : pixel coordinates (integers or floats)
-        * `(ra, dec)` : sky coordinates as `~astropy.units.Quantity` in angular units
-        * `~astropy.coordinates.SkyCoord` : directly specify a coordinate object
-        * If None, defaults to the center of the image.
-
-    wcs : astropy.wcs.WCS
-        WCS corresponding to `data`. If `data` has an attribute
-        `.wcs`, it will be used automatically.
-    mode : {'trim', 'partial', 'strict'}, optional, default='trim'
-        Defines how the function handles edges that fall outside the image:
-
-        * 'trim': Trim the cutout to fit within the image bounds.
-        * 'partial': Include all pixels that overlap the image, padded with NaNs.
-        * 'strict': Raise an error if any part of the cutout is outside the image.
-
-    frame : str, optional, default='icrs'
-        Coordinate frame for interpreting RA/Dec values when creating the `SkyCoord`.
-    origin_idx : int, optional, default=0
-        Origin index for pixel-to-world conversion (0 for 0-based, 1 for 1-based).
-
-    Returns
-    -------
-    Quantity | ndarray
-        The cropped region with units if the original data had units.
-    WCS
-        The WCS of the cropped region
-
-    Raises
-    ------
-    ValueError
-        If the WCS is missing (None) or cutout creation fails.
-    TypeError
-        If `position` is not a supported type.
-
-    Notes
-    -----
-    If the data were transposed and the WCS was swapped via `wcs.swapaxes(0, 1)`,
-    the method will automatically attempt to correct for inverted RA/Dec axes.
-
-    """
-    if isinstance(wcs, WCS):
-        wcs = wcs.celestial
-    elif hasattr(data, 'wcs'):
-        wcs = data.wcs.celestial
-
-    if wcs is None:
-        raise ValueError (
-            'WCS is None. Provide a WCS or crop manually with slicing.'
-        )
-
-    # default to center of image
-    if position is None:
-        ny, nx = data.shape
-        position = [nx / 2, ny / 2]
-
-    # assume floats and ints are pixel coordinates
-    if (
-        isinstance(position, (list, np.ndarray, tuple))
-        and len(position) == 2
-        and isinstance(position[0], (float, int))
-        and isinstance(position[1], (float, int))
-        ):
-        ra, dec = wcs.wcs_pix2world(position[0], position[1], origin_idx)
-        center = SkyCoord(ra=ra*u.deg, dec=dec*u.deg, frame=frame) # type: ignore
-
-    # convert Quantities to degrees
-    elif (
-        isinstance(position, (list, np.ndarray, tuple))
-        and len(position) == 2
-        and all(isinstance(p, Quantity) for p in position)
-        ):
-        p0 = position[0].to(u.deg)
-        p1 = position[1].to(u.deg)
-
-        test1 = SkyCoord(ra=p0, dec=p1, frame=frame)
-        x1, y1 = wcs.world_to_pixel(test1)
-
-        if np.isfinite(x1) and np.isfinite(y1):
-            ra, dec = p0, p1
-
-        else:
-            test2 = SkyCoord(ra=p1, dec=p0, frame=frame)
-            x2, y2 = wcs.world_to_pixel(test2)
-
-            if np.isfinite(x2) and np.isfinite(y2):
-                ra, dec = p1, p0
-            else:
-                raise ValueError('Could not interpret input as RA/Dec.')
-
-        center = SkyCoord(ra=ra, dec=dec, frame=frame)
-
-    # if position passed in as SkyCoord, use that
-    elif isinstance(position, SkyCoord):
-        center = position
-    else:
-        raise TypeError(
-            'Position must be a (x, y) pixel tuple, (ra, dec) in degrees, or a SkyCoord.'
-        )
-
-    # crop image
-    try:
-        cutout = Cutout2D(data, position=center, size=size, wcs=wcs, mode=mode)
-    except ValueError:
-        # fallback if WCS RA/Dec swapped
-        center_swapped = SkyCoord(ra=center.dec, dec=center.ra, frame=frame)
-
-        cutout = Cutout2D(data, position=center_swapped, size=size, wcs=wcs, mode=mode)
-
-    crop_data = cutout.data
-    crop_wcs = cutout.wcs
-
-    return crop_data, crop_wcs
-
-
 def reproject_wcs(
     input_data_list: tuple[NDArray | Quantity, WCS | Header] | list[tuple[NDArray, WCS | Header]],
     reference_wcs: WCS | Header,

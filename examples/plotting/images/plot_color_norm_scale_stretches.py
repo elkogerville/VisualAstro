@@ -1,6 +1,5 @@
 import matplotlib.pyplot as plt
 from astropy.io import fits
-from matplotlib.ticker import MaxNLocator
 
 import visualastro as va
 from visualastro.core.io import example_fits

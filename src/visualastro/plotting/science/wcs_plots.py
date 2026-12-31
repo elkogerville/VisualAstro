@@ -210,8 +210,8 @@ def imshow(
     origin: Literal['lower', 'upper'] | _Unset = _UNSET,
     cmap: Colormap | str | _Unset = _UNSET,
     aspect: Literal['auto', 'equal'] | float | None | _Unset = _UNSET,
-    mask_non_pos: bool | _Unset = _UNSET,
-    axis: int = 0,
+    wcs: WCS | Header | None = None,
+    clip: bool = False,
     **kwargs
 ) -> list[AxesImage]:
     """
@@ -347,9 +347,7 @@ def imshow(
             _kwarg('rasterized', config.rasterized),
             _kwarg('mask_out_val', config.mask_out_value),
             _kwarg('stack_method', config.stack_cube_method),
-            _kwarg('linear_width', config.linear_width),
-            _kwarg('gamma', config.gamma),
-            _kwarg('vcenter', None),
+            _kwarg('axis', 0),
             _kwarg('invert_xaxis', False),
             _kwarg('invert_yaxis', False),
             _kwarg('rotate_wcs_labels', False),
