@@ -241,6 +241,7 @@ def preview_colorset(
 def plot_color_deltaE(
     colorset: ColorType | int | Sequence[ColorType],
     ax: Axes | None = None,
+    *,
     cmap: str | Colormap = 'viridis',
     uniform_space: str = 'CIELab',
     cvd_type: Literal['all', 'deuteranomaly', 'protanomaly', 'tritanomaly'] | None = 'all',

@@ -31,27 +31,27 @@ def pretty_table(
     Parameters
     ----------
     headers : list[str] | None
-        Names of each column. If None, skips rendering the header row
+        Names of each column. If ``None``, skips rendering the header row
         and starts directly with the separator line.
     data : list[list]
         2D list containing each table cell. Should have shape
-        (Nrows, Ncols). Each cell can be:
+        ``(Nrows, Ncols)``. Each cell can be:
 
-        * Numerical value (int, float)
-        * Quantity object with units (e.g., astropy.units.Quantity)
-        * String
-        * None(renders as empty string)
+        - Numerical value (int, float)
+        - Quantity object with units (e.g., astropy.units.Quantity)
+        - String
+        - None(renders as empty string)
 
     precision : int | _Unset, optional, default=_UNSET
         Number of decimal places for numerical formatting.
-        If `_UNSET`, uses `config.table_precision`.
+        If ``_UNSET``, uses ``config.table_precision``.
     sci_notation : bool | _Unset, optional, default=_UNSET
-        If `True`, formats numbers in scientific notation (e.g., 1.23e-04).
-        If `False`, formats as fixed-point decimals (e.g., 0.000123).
-        If `_UNSET`, uses `config.table_sci_notation`.
+        If ``True``, formats numbers in scientific notation (e.g., 1.23e-04).
+        If ``False``, formats as fixed-point decimals (e.g., 0.000123).
+        If ``_UNSET``, uses ``config.table_sci_notation``.
     pad : int | _Unset, optional, default=_UNSET
         Number of spaces between columns for visual separation.
-        If `_UNSET`, uses `config.table_column_pad`.
+        If ``_UNSET``, uses ``config.table_column_pad``.
 
     Returns
     -------
@@ -158,21 +158,21 @@ def print_pretty_table(
         2D list containing each table cell. Should have shape
         (Nrows, Ncols). Each cell can be:
 
-        * Numerical value (int, float)
-        * Quantity object with units (e.g., astropy.units.Quantity)
-        * String
-        * None(renders as empty string)
+        - Numerical value (int, float)
+        - Quantity object with units (e.g., astropy.units.Quantity)
+        - String
+        - None(renders as empty string)
 
     precision : int | _Unset, optional, default=_UNSET
         Number of decimal places for numerical formatting.
-        If `_UNSET`, uses `config.table_precision`.
+        If ``_UNSET``, uses ``config.table_precision``.
     sci_notation : bool | _Unset, optional, default=_UNSET
-        If `True`, formats numbers in scientific notation (e.g., 1.23e-04).
-        If `False`, formats as fixed-point decimals (e.g., 0.000123).
-        If `_UNSET`, uses `config.table_sci_notation`.
+        If ``True``, formats numbers in scientific notation (e.g., 1.23e-04).
+        If ``False``, formats as fixed-point decimals (e.g., 0.000123).
+        If ``_UNSET``, uses ``config.table_sci_notation``.
     pad : int | _Unset, optional, default=_UNSET
         Number of spaces between columns for visual separation.
-        If `_UNSET`, uses `config.table_column_pad`.
+        If ``_UNSET``, uses ``config.table_column_pad``.
     """
     table = pretty_table(
         headers, data, precision=precision, sci_notation=sci_notation, pad=pad
